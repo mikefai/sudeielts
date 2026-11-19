@@ -5,6 +5,8 @@ import { connection } from "next/server";
 import { prisma } from "@/lib/db";
 import { TOTAL_CURRICULUM_DAYS } from "@/lib/progress";
 import { ReadingWorkspace } from "@/components/ReadingWorkspace";
+import { SpeakingWorkspace } from "@/components/SpeakingWorkspace";
+import { WritingWorkspace } from "@/components/WritingWorkspace";
 import type { ReadingContent, SpeakingContent, WritingContent } from "@/types/ielts";
 
 const DEFAULT_STUDENT_ID = "default-student";
@@ -96,47 +98,43 @@ async function DaySessionContent({
     if (lesson.skill === "WRITING") {
       const content = JSON.parse(lesson.contentJson) as WritingContent;
       return (
-        <section className="rounded-2xl border border-indigo-200 bg-white p-6 shadow-2xs space-y-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold text-indigo-800 ring-1 ring-inset ring-indigo-600/20">
-              Writing · Day {lesson.dayNumber}
-            </span>
-            <span className="text-xs font-medium text-slate-500">
-              Topic: {lesson.topic} · Target {lesson.targetMinutes} min
-            </span>
-          </div>
-          <h1 className="text-xl font-bold text-slate-900 sm:text-2xl">
-            {lesson.title}
-          </h1>
-          <p className="text-sm leading-relaxed text-slate-700">{content.prompt}</p>
-          <p className="rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-3 text-xs font-medium text-slate-600">
-            Writing workspace placeholder — full editor, live word count, and submission coming next.
-          </p>
-        </section>
+        <WritingWorkspace
+          dayNumber={lesson.dayNumber}
+          title={lesson.title}
+          topic={lesson.topic}
+          targetMinutes={lesson.targetMinutes}
+          content={content}
+          initialSubmission={
+            submission
+              ? {
+                  answersJson: submission.answersJson,
+                  selfChecklistJson: submission.selfChecklistJson,
+                  durationSeconds: submission.durationSeconds,
+                }
+              : null
+          }
+        />
       );
     }
 
     const content = JSON.parse(lesson.contentJson) as SpeakingContent;
     return (
-      <section className="rounded-2xl border border-amber-200 bg-white p-6 shadow-2xs space-y-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-800 ring-1 ring-inset ring-amber-600/20">
-            Speaking · Day {lesson.dayNumber}
-          </span>
-          <span className="text-xs font-medium text-slate-500">
-            Topic: {lesson.topic} · Target {lesson.targetMinutes} min
-          </span>
-        </div>
-        <h1 className="text-xl font-bold text-slate-900 sm:text-2xl">
-          {lesson.title}
-        </h1>
-        <p className="text-sm leading-relaxed text-slate-700">
-          {content.topicPrompt}
-        </p>
-        <p className="rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-3 text-xs font-medium text-slate-600">
-          Speaking workspace placeholder — cue card timer, recorder, and self-checklist coming next.
-        </p>
-      </section>
+      <SpeakingWorkspace
+        dayNumber={lesson.dayNumber}
+        title={lesson.title}
+        topic={lesson.topic}
+        targetMinutes={lesson.targetMinutes}
+        content={content}
+        initialSubmission={
+          submission
+            ? {
+                answersJson: submission.answersJson,
+                selfChecklistJson: submission.selfChecklistJson,
+                durationSeconds: submission.durationSeconds,
+              }
+            : null
+        }
+      />
     );
   };
 
