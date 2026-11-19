@@ -1,0 +1,37 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model DailyLesson {
+  id            Int    @id @default(autoincrement())
+  dayNumber     Int    @unique
+  weekNumber    Int
+  skill         String
+  title         String
+  topic         String
+  targetMinutes Int
+  contentJson   String
+}
+
+model Submission {
+  id                Int       @id @default(autoincrement())
+  studentId         String    @default("default-student")
+  dayNumber         Int
+  skill             String
+  answersJson       String
+  selfChecklistJson String    @default("[]")
+  durationSeconds   Int
+  autoScore         Int?
+  autoMaxScore      Int?
+  teacherBand       Float?
+  teacherFeedback   String?
+  status            String    @default("COMPLETED")
+  submittedAt       DateTime  @default(now())
+  reviewedAt        DateTime?
+
+  @@unique([studentId, dayNumber])
+}
