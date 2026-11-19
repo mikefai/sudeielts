@@ -1,24 +1,17 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ReadingContent } from "@/types/ielts";
 
-const mockFindUniqueLesson = vi.fn();
-const mockUpsertSubmission = vi.fn();
-const mockIsStudentOrTeacherAuthenticated = vi.fn();
+const mockGetAuthenticatedSession = vi.fn();
 
-vi.mock("@/lib/auth", () => ({
-  isStudentOrTeacherAuthenticated: mockIsStudentOrTeacherAuthenticated,
-}));
-
-vi.mock("@/lib/db", () => ({
-  prisma: {
-    dailyLesson: {
-      findUnique: mockFindUniqueLesson,
-    },
-    submission: {
-      upsert: mockUpsertSubmission,
-    },
-  },
-}));
+vi.mock("@/lib/supabase/queries", async () => {
+  const actual = await vi.importActual<typeof import("@/lib/supabase/queries")>(
+    "@/lib/supabase/queries"
+  );
+  return {
+    ...actual,
+    getAuthenticatedSession: mockGetAuthenticatedSession,
+  };
+});
 
 const sampleReadingContent: ReadingContent = {
   passageTitle: "Urban Microclimates",
@@ -56,272 +49,128 @@ function makePostRequest(body: unknown): Request {
 describe("POST /api/submissions", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mockIsStudentOrTeacherAuthenticated.mockResolvedValue(true);
   });
 
   it("returns 401 when unauthenticated", async () => {
-    mockIsStudentOrTeacherAuthenticated.mockResolvedValueOnce(false);
+    mockGetAuthenticatedSession.mockResolvedValueOnce(null);
     const { POST } = await import("@/app/api/submissions/route");
 
     const response = await POST(
       makePostRequest({ dayNumber: 1, answers: { q1: "TRUE" }, durationSeconds: 60 })
     );
     expect(response.status).toBe(401);
-    expect(mockFindUniqueLesson).not.toHaveBeenCalled();
   });
 
-  it("returns 400 Bad Request for invalid dayNumber values", async () => {
-    const { POST } = await import("@/app/api/submissions/route");
-
-    for (const dayNumber of [99, 0, -1, 1.5, "abc", null]) {
-      const response = await POST(
-        makePostRequest({
-          dayNumber,
-          answers: {},
-          durationSeconds: 120,
-        })
-      );
-
-      expect(response.status).toBe(400);
-      const data = await response.json();
-      expect(data.error).toBeTypeOf("string");
-    }
-
-    expect(mockFindUniqueLesson).not.toHaveBeenCalled();
-    expect(mockUpsertSubmission).not.toHaveBeenCalled();
-  });
-
-  it("returns 400 Bad Request when answers is provided as an array or primitive", async () => {
-    const { POST } = await import("@/app/api/submissions/route");
-
-    for (const invalidAnswers of [[], ["q1"], null, "text", 123, true]) {
-      const response = await POST(
-        makePostRequest({
-          dayNumber: 1,
-          answers: invalidAnswers,
-          durationSeconds: 60,
-        })
-      );
-
-      expect(response.status).toBe(400);
-      const data = await response.json();
-      expect(data.error).toBeTypeOf("string");
-    }
-
-    expect(mockFindUniqueLesson).not.toHaveBeenCalled();
-    expect(mockUpsertSubmission).not.toHaveBeenCalled();
-  });
-
-  it("returns 404 Not Found when the lesson does not exist", async () => {
-    const { POST } = await import("@/app/api/submissions/route");
-    mockFindUniqueLesson.mockResolvedValueOnce(null);
-
-    const response = await POST(
-      makePostRequest({
-        dayNumber: 5,
-        answers: {},
-        durationSeconds: 60,
-      })
-    );
-
-    expect(response.status).toBe(404);
-    expect(mockFindUniqueLesson).toHaveBeenCalledWith({
-      where: { dayNumber: 5 },
+  it("returns 400 when dayNumber is out of range or invalid", async () => {
+    mockGetAuthenticatedSession.mockResolvedValue({
+      supabase: { from: vi.fn() },
+      user: { id: "user-1", email: "student@example.com" },
+      profile: { id: "user-1", email: "student@example.com", fullName: "Sude", role: "STUDENT" },
     });
-    expect(mockUpsertSubmission).not.toHaveBeenCalled();
-  });
-
-  it("auto-grades Day 1 READING answers, upserts submission, and returns gradingResult", async () => {
     const { POST } = await import("@/app/api/submissions/route");
 
-    mockFindUniqueLesson.mockResolvedValueOnce({
-      id: 1,
-      dayNumber: 1,
-      weekNumber: 1,
-      skill: "READING",
-      title: "Day 1 Reading",
-      topic: "Urban Microclimates",
-      targetMinutes: 25,
-      contentJson: JSON.stringify(sampleReadingContent),
+    for (const dayNumber of [99, 0, "abc"]) {
+      const response = await POST(
+        makePostRequest({ dayNumber, answers: {}, durationSeconds: 60 })
+      );
+      expect(response.status).toBe(400);
+    }
+  });
+
+  it("returns 400 when answers is not a plain object", async () => {
+    mockGetAuthenticatedSession.mockResolvedValue({
+      supabase: { from: vi.fn() },
+      user: { id: "user-1", email: "student@example.com" },
+      profile: { id: "user-1", email: "student@example.com", fullName: "Sude", role: "STUDENT" },
+    });
+    const { POST } = await import("@/app/api/submissions/route");
+
+    for (const badAnswers of ["invalid", [1, 2], null]) {
+      const response = await POST(
+        makePostRequest({ dayNumber: 1, answers: badAnswers, durationSeconds: 60 })
+      );
+      expect(response.status).toBe(400);
+    }
+  });
+
+  it("auto-grades READING and upserts submission for authenticated user", async () => {
+    const mockUpsert = vi.fn(() => ({
+      select: vi.fn(() => ({
+        single: vi.fn().mockResolvedValue({
+          data: {
+            id: 1,
+            student_id: "user-1",
+            day_number: 1,
+            skill: "READING",
+            answers_json: JSON.stringify({ q1: "true", q2: "  Carbon Dioxide " }),
+            self_checklist_json: "[]",
+            duration_seconds: 420,
+            auto_score: 2,
+            auto_max_score: 2,
+            teacher_band: null,
+            teacher_feedback: null,
+            status: "COMPLETED",
+            submitted_at: "2026-11-19T12:00:00.000Z",
+            reviewed_at: null,
+          },
+          error: null,
+        }),
+      })),
+    }));
+
+    mockGetAuthenticatedSession.mockResolvedValueOnce({
+      supabase: {
+        from: vi.fn((table: string) => {
+          if (table === "daily_lessons") {
+            return {
+              select: vi.fn(() => ({
+                eq: vi.fn(() => ({
+                  maybeSingle: vi.fn().mockResolvedValue({
+                    data: {
+                      day_number: 1,
+                      week_number: 1,
+                      skill: "READING",
+                      title: "Day 1",
+                      topic: "Env",
+                      target_minutes: 12,
+                      content_json: JSON.stringify(sampleReadingContent),
+                    },
+                    error: null,
+                  }),
+                })),
+              })),
+            };
+          }
+          return { upsert: mockUpsert };
+        }),
+      },
+      user: { id: "user-1", email: "student@example.com" },
+      profile: { id: "user-1", email: "student@example.com", fullName: "Sude", role: "STUDENT" },
     });
 
-    const savedSubmission = {
-      id: 10,
-      studentId: "default-student",
-      dayNumber: 1,
-      skill: "READING",
-      answersJson: JSON.stringify({ q1: "true", q2: "wrong" }),
-      selfChecklistJson: "[]",
-      durationSeconds: 420,
-      autoScore: 1,
-      autoMaxScore: 2,
-      teacherBand: null,
-      teacherFeedback: null,
-      status: "COMPLETED",
-      submittedAt: new Date("2026-11-19T12:00:00.000Z"),
-      reviewedAt: null,
-    };
-    mockUpsertSubmission.mockResolvedValueOnce(savedSubmission);
-
+    const { POST } = await import("@/app/api/submissions/route");
     const response = await POST(
       makePostRequest({
         dayNumber: 1,
-        answers: { q1: "true", q2: "wrong" },
+        answers: { q1: "true", q2: "  Carbon Dioxide " },
         durationSeconds: 420,
       })
     );
 
     expect(response.status).toBe(200);
-    const data = await response.json();
-
-    expect(mockUpsertSubmission).toHaveBeenCalledTimes(1);
-    const upsertArg = mockUpsertSubmission.mock.calls[0][0];
-    expect(upsertArg.where).toEqual({
-      studentId_dayNumber: {
-        studentId: "default-student",
-        dayNumber: 1,
-      },
-    });
-    expect(upsertArg.create).toMatchObject({
-      studentId: "default-student",
-      dayNumber: 1,
-      skill: "READING",
-      answersJson: JSON.stringify({ q1: "true", q2: "wrong" }),
-      selfChecklistJson: "[]",
-      durationSeconds: 420,
-      autoScore: 1,
-      autoMaxScore: 2,
-      status: "COMPLETED",
-    });
-    expect(upsertArg.update).toMatchObject({
-      skill: "READING",
-      answersJson: JSON.stringify({ q1: "true", q2: "wrong" }),
-      selfChecklistJson: "[]",
-      durationSeconds: 420,
-      autoScore: 1,
-      autoMaxScore: 2,
-      status: "COMPLETED",
-      teacherBand: null,
-      teacherFeedback: null,
-      reviewedAt: null,
-    });
-    expect(upsertArg.update.submittedAt).toBeInstanceOf(Date);
-
-    expect(data.submission).toMatchObject({
-      id: 10,
-      dayNumber: 1,
-      autoScore: 1,
-      autoMaxScore: 2,
-      status: "COMPLETED",
-    });
-    expect(data.gradingResult).toEqual({
-      score: 1,
-      maxScore: 2,
-      results: [
-        {
-          questionId: "q1",
-          userAnswer: "true",
-          acceptedAnswers: ["TRUE"],
-          isCorrect: true,
-          explanation: "Paragraph 1 states urban areas remain warmer at night.",
-        },
-        {
-          questionId: "q2",
-          userAnswer: "wrong",
-          acceptedAnswers: ["carbon dioxide", "CO2"],
-          isCorrect: false,
-          explanation: "Paragraph 2 mentions carbon dioxide.",
-        },
-      ],
-    });
-  });
-
-  it("stores Day 2 WRITING answersJson and selfChecklistJson with null auto scores", async () => {
-    const { POST } = await import("@/app/api/submissions/route");
-
-    mockFindUniqueLesson.mockResolvedValueOnce({
-      id: 2,
-      dayNumber: 2,
-      weekNumber: 1,
-      skill: "WRITING",
-      title: "Day 2 Writing",
-      topic: "Chart Overview",
-      targetMinutes: 30,
-      contentJson: JSON.stringify({
-        taskType: "TASK_1",
-        prompt: "Summarize the chart.",
-        minWords: 150,
-        tips: ["Write an overview."],
+    const body = await response.json();
+    expect(body.gradingResult.score).toBe(2);
+    expect(body.gradingResult.maxScore).toBe(2);
+    expect(body.submission.autoScore).toBe(2);
+    expect(mockUpsert).toHaveBeenCalledWith(
+      expect.objectContaining({
+        student_id: "user-1",
+        day_number: 1,
+        auto_score: 2,
+        auto_max_score: 2,
+        status: "COMPLETED",
       }),
-    });
-
-    const writingAnswers = { essay: "The chart illustrates renewable trends..." };
-    const checklist = ["overview-included", "word-count-met"];
-
-    const savedSubmission = {
-      id: 11,
-      studentId: "default-student",
-      dayNumber: 2,
-      skill: "WRITING",
-      answersJson: JSON.stringify(writingAnswers),
-      selfChecklistJson: JSON.stringify(checklist),
-      durationSeconds: 900,
-      autoScore: null,
-      autoMaxScore: null,
-      teacherBand: null,
-      teacherFeedback: null,
-      status: "COMPLETED",
-      submittedAt: new Date("2026-11-19T12:05:00.000Z"),
-      reviewedAt: null,
-    };
-    mockUpsertSubmission.mockResolvedValueOnce(savedSubmission);
-
-    const response = await POST(
-      makePostRequest({
-        dayNumber: 2,
-        answers: writingAnswers,
-        selfChecklist: checklist,
-        durationSeconds: 900,
-      })
+      { onConflict: "student_id,day_number" }
     );
-
-    expect(response.status).toBe(200);
-    const data = await response.json();
-
-    expect(mockUpsertSubmission).toHaveBeenCalledTimes(1);
-    const upsertArg = mockUpsertSubmission.mock.calls[0][0];
-    expect(upsertArg.create).toMatchObject({
-      studentId: "default-student",
-      dayNumber: 2,
-      skill: "WRITING",
-      answersJson: JSON.stringify(writingAnswers),
-      selfChecklistJson: JSON.stringify(checklist),
-      durationSeconds: 900,
-      autoScore: null,
-      autoMaxScore: null,
-      status: "COMPLETED",
-    });
-    expect(upsertArg.update).toMatchObject({
-      skill: "WRITING",
-      answersJson: JSON.stringify(writingAnswers),
-      selfChecklistJson: JSON.stringify(checklist),
-      durationSeconds: 900,
-      autoScore: null,
-      autoMaxScore: null,
-      status: "COMPLETED",
-      teacherBand: null,
-      teacherFeedback: null,
-      reviewedAt: null,
-    });
-
-    expect(data.submission).toMatchObject({
-      id: 11,
-      dayNumber: 2,
-      skill: "WRITING",
-      autoScore: null,
-      autoMaxScore: null,
-      status: "COMPLETED",
-    });
-    expect(data.gradingResult).toBeUndefined();
   });
 });

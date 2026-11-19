@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { summarizeProgress } from "@/lib/progress";
+import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import {
   ReviewModal,
   type ReviewLesson,
@@ -88,7 +89,10 @@ export function TeacherDashboard({
   async function handleLogout() {
     setIsLoggingOut(true);
     try {
-      await fetch("/api/teacher/logout", { method: "POST" });
+      const supabase = createSupabaseBrowserClient();
+      await supabase.auth.signOut();
+      router.refresh();
+    } catch {
       router.refresh();
     } finally {
       setIsLoggingOut(false);

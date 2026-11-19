@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
-import { isTeacherAuthenticated } from "@/lib/auth";
-import { prisma } from "@/lib/db";
+import {
+  getAuthenticatedSession,
+  mapSubmissionRow,
+} from "@/lib/supabase/queries";
 import { isValidBandScore } from "@/lib/grading";
 
 function parsePositiveIntId(raw: string): number | null {
@@ -8,36 +10,25 @@ function parsePositiveIntId(raw: string): number | null {
     return null;
   }
   const parsed = Number(raw);
-  if (!Number.isSafeInteger(parsed) || parsed < 1) {
+  if (!Number.isSafeInteger(parsed) || parsed <= 0) {
     return null;
   }
   return parsed;
-}
-
-function isRecordNotFoundError(error: unknown): boolean {
-  return (
-    typeof error === "object" &&
-    error !== null &&
-    "code" in error &&
-    (error as { code?: unknown }).code === "P2025"
-  );
 }
 
 export async function PATCH(
   request: Request,
   context: { params: Promise<{ id: string }> }
 ) {
-  if (!(await isTeacherAuthenticated())) {
+  const session = await getAuthenticatedSession();
+  if (!session || session.profile.role !== "TEACHER") {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
   const { id: rawId } = await context.params;
   const id = parsePositiveIntId(rawId);
   if (id === null) {
-    return NextResponse.json(
-      { error: "Submission id must be a positive integer" },
-      { status: 400 }
-    );
+    return NextResponse.json({ error: "Invalid submission id" }, { status: 400 });
   }
 
   let body: unknown;
@@ -54,54 +45,59 @@ export async function PATCH(
     );
   }
 
-  const { teacherBand, teacherFeedback } = body as Record<string, unknown>;
+  const { teacherBand, teacherFeedback } = body as {
+    teacherBand?: unknown;
+    teacherFeedback?: unknown;
+  };
 
-  if (
-    teacherBand !== undefined &&
-    teacherBand !== null &&
-    !isValidBandScore(teacherBand)
-  ) {
-    return NextResponse.json(
-      { error: "teacherBand must be null or between 1.0 and 9.0 in 0.5 increments" },
-      { status: 400 }
-    );
-  }
-
-  if (
-    teacherFeedback !== undefined &&
-    teacherFeedback !== null &&
-    typeof teacherFeedback !== "string"
-  ) {
-    return NextResponse.json(
-      { error: "teacherFeedback must be a string or null" },
-      { status: 400 }
-    );
-  }
-
-  const normalizedBand = teacherBand ?? null;
-  const trimmedFeedback =
-    typeof teacherFeedback === "string" ? teacherFeedback.trim() : "";
-  const normalizedFeedback = trimmedFeedback.length > 0 ? trimmedFeedback : null;
-
-  try {
-    const submission = await prisma.submission.update({
-      where: { id },
-      data: {
-        teacherBand: normalizedBand,
-        teacherFeedback: normalizedFeedback,
-        status: "REVIEWED",
-        reviewedAt: new Date(),
-      },
-    });
-
-    return NextResponse.json({ submission });
-  } catch (error) {
-    if (isRecordNotFoundError(error)) {
+  let normalizedBand: number | null = null;
+  if (teacherBand !== undefined && teacherBand !== null) {
+    if (!isValidBandScore(teacherBand)) {
       return NextResponse.json(
-        { error: "Submission not found" },
-        { status: 404 }
+        {
+          error:
+            "teacherBand must be a number from 1.0 to 9.0 in 0.5 increments",
+        },
+        { status: 400 }
       );
     }
-    throw error;
+    normalizedBand = teacherBand;
   }
+
+  let normalizedFeedback: string | null = null;
+  if (teacherFeedback !== undefined && teacherFeedback !== null) {
+    if (typeof teacherFeedback !== "string") {
+      return NextResponse.json(
+        { error: "teacherFeedback must be a string or null" },
+        { status: 400 }
+      );
+    }
+    const trimmed = teacherFeedback.trim();
+    normalizedFeedback = trimmed.length > 0 ? trimmed : null;
+  }
+
+  const { data: updated, error } = await session.supabase
+    .from("submissions")
+    .update({
+      teacher_band: normalizedBand,
+      teacher_feedback: normalizedFeedback,
+      status: "REVIEWED",
+      reviewed_at: new Date().toISOString(),
+    })
+    .eq("id", id)
+    .select("*")
+    .maybeSingle();
+
+  if (error) {
+    return NextResponse.json(
+      { error: "Failed to update submission" },
+      { status: 500 }
+    );
+  }
+
+  if (!updated) {
+    return NextResponse.json({ error: "Submission not found" }, { status: 404 });
+  }
+
+  return NextResponse.json({ submission: mapSubmissionRow(updated) });
 }

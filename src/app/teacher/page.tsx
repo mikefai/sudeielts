@@ -1,10 +1,14 @@
 import { Suspense } from "react";
-import { isTeacherAuthenticated } from "@/lib/auth";
-import { prisma } from "@/lib/db";
+import Link from "next/link";
+import { connection } from "next/server";
+import {
+  getAuthenticatedSession,
+  mapLessonRow,
+  mapSubmissionRow,
+} from "@/lib/supabase/queries";
 import { TeacherDashboard } from "@/components/TeacherDashboard";
 import { TeacherLoginForm } from "@/components/TeacherLoginForm";
-
-const DEFAULT_STUDENT_ID = "default-student";
+import { StudentLogoutButton } from "@/components/StudentLogoutButton";
 
 function TeacherPageSkeleton() {
   return (
@@ -24,35 +28,87 @@ function TeacherPageSkeleton() {
 }
 
 async function TeacherPageContent() {
-  const authenticated = await isTeacherAuthenticated();
-  if (!authenticated) {
+  await connection();
+
+  const session = await getAuthenticatedSession();
+  if (!session) {
     return <TeacherLoginForm />;
   }
 
-  const [lessons, submissions] = await Promise.all([
-    prisma.dailyLesson.findMany({
-      orderBy: { dayNumber: "asc" },
-    }),
-    prisma.submission.findMany({
-      where: { studentId: DEFAULT_STUDENT_ID },
-      orderBy: { dayNumber: "asc" },
-    }),
-  ]);
+  if (session.profile.role !== "TEACHER") {
+    return (
+      <div className="mx-auto flex min-h-[60vh] max-w-md items-center justify-center">
+        <div className="w-full rounded-2xl border border-amber-200 bg-white p-8 text-center shadow-sm">
+          <p className="text-xs font-semibold uppercase tracking-wider text-amber-700">
+            Student Account
+          </p>
+          <h1 className="mt-1 text-xl font-bold text-slate-900">
+            Teacher Access Required
+          </h1>
+          <p className="mt-2 text-sm text-slate-600">
+            You are currently signed in as{" "}
+            <span className="font-medium text-slate-900">{session.user.email}</span>.
+            Sign out and sign in with your teacher email to access the Teacher
+            Dashboard.
+          </p>
+          <div className="mt-6 flex items-center justify-center gap-3">
+            <Link
+              href="/"
+              className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
+            >
+              Student Dashboard
+            </Link>
+            <StudentLogoutButton />
+          </div>
+        </div>
+      </div>
+    );
+  }
 
-  const serializedSubmissions = submissions.map((submission) => ({
-    ...submission,
-    submittedAt: submission.submittedAt.toISOString(),
-    reviewedAt: submission.reviewedAt
-      ? submission.reviewedAt.toISOString()
-      : null,
-  }));
+  const [{ data: rawLessons }, { data: rawSubmissions }, { data: rawProfiles }] =
+    await Promise.all([
+      session.supabase
+        .from("daily_lessons")
+        .select("*")
+        .order("day_number", { ascending: true }),
+      session.supabase
+        .from("submissions")
+        .select("*")
+        .order("day_number", { ascending: true }),
+      session.supabase
+        .from("profiles")
+        .select("id, email, full_name, role")
+        .eq("role", "STUDENT"),
+    ]);
 
-  const studentName = process.env.STUDENT_NAME || "Sude";
+  const profileMap = new Map(
+    (rawProfiles ?? []).map((p) => [
+      p.id,
+      {
+        id: p.id,
+        email: p.email,
+        fullName: p.full_name ?? "",
+        role: "STUDENT" as const,
+      },
+    ])
+  );
+
+  const lessons = (rawLessons ?? []).map(mapLessonRow);
+  const submissions = (rawSubmissions ?? []).map((row) =>
+    mapSubmissionRow(row, profileMap)
+  );
+
+  const studentProfile = (rawProfiles ?? [])[0];
+  const studentName =
+    studentProfile?.full_name ||
+    studentProfile?.email ||
+    process.env.STUDENT_NAME ||
+    "Sude";
 
   return (
     <TeacherDashboard
       lessons={lessons}
-      submissions={serializedSubmissions}
+      submissions={submissions}
       studentName={studentName}
     />
   );

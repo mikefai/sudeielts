@@ -1,11 +1,12 @@
 import { NextResponse } from "next/server";
-import { isStudentOrTeacherAuthenticated } from "@/lib/auth";
-import { prisma } from "@/lib/db";
+import {
+  getAuthenticatedSession,
+  mapLessonRow,
+  mapSubmissionRow,
+} from "@/lib/supabase/queries";
 import { gradeReadingSubmission, type ReadingGradeResult } from "@/lib/grading";
 import { TOTAL_CURRICULUM_DAYS } from "@/lib/progress";
 import type { ReadingContent } from "@/types/ielts";
-
-const DEFAULT_STUDENT_ID = "default-student";
 
 function isValidDayNumber(value: unknown): value is number {
   return (
@@ -17,7 +18,8 @@ function isValidDayNumber(value: unknown): value is number {
 }
 
 export async function POST(request: Request) {
-  if (!(await isStudentOrTeacherAuthenticated())) {
+  const session = await getAuthenticatedSession();
+  if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
@@ -55,11 +57,11 @@ export async function POST(request: Request) {
       durationSeconds < 0
     ) {
       return NextResponse.json(
-        { error: "durationSeconds must be a finite non-negative number" },
+        { error: "durationSeconds must be a non-negative finite number" },
         { status: 400 }
       );
     }
-    normalizedDuration = Math.max(0, Math.round(durationSeconds));
+    normalizedDuration = Math.round(durationSeconds);
   }
 
   let normalizedChecklist: string[] = [];
@@ -86,15 +88,25 @@ export async function POST(request: Request) {
     );
   }
 
-  const lesson = await prisma.dailyLesson.findUnique({
-    where: { dayNumber },
-  });
+  const { data: rawLesson } = await session.supabase
+    .from("daily_lessons")
+    .select("*")
+    .eq("day_number", dayNumber)
+    .maybeSingle();
 
-  if (!lesson) {
-    return NextResponse.json({ error: "Lesson not found" }, { status: 404 });
+  if (!rawLesson) {
+    return NextResponse.json(
+      { error: `Lesson for day ${dayNumber} not found` },
+      { status: 404 }
+    );
   }
 
+  const lesson = mapLessonRow(rawLesson);
+
+  let autoScore: number | null = null;
+  let autoMaxScore: number | null = null;
   let gradingResult: ReadingGradeResult | undefined;
+
   if (lesson.skill === "READING") {
     const content = JSON.parse(lesson.contentJson) as ReadingContent;
     const answersObj =
@@ -102,49 +114,47 @@ export async function POST(request: Request) {
         ? (answers as Record<string, string>)
         : {};
     gradingResult = gradeReadingSubmission(content.questions, answersObj);
+    autoScore = gradingResult.score;
+    autoMaxScore = gradingResult.maxScore;
   }
 
-  const submittedAt = new Date();
   const answersJson = JSON.stringify(answers ?? {});
   const selfChecklistJson = JSON.stringify(normalizedChecklist);
-  const autoScore = gradingResult ? gradingResult.score : null;
-  const autoMaxScore = gradingResult ? gradingResult.maxScore : null;
+  const nowIso = new Date().toISOString();
 
-  const submission = await prisma.submission.upsert({
-    where: {
-      studentId_dayNumber: {
-        studentId: DEFAULT_STUDENT_ID,
-        dayNumber,
+  const { data: upserted, error: upsertError } = await session.supabase
+    .from("submissions")
+    .upsert(
+      {
+        student_id: session.user.id,
+        day_number: dayNumber,
+        skill: lesson.skill,
+        answers_json: answersJson,
+        self_checklist_json: selfChecklistJson,
+        duration_seconds: normalizedDuration,
+        auto_score: autoScore,
+        auto_max_score: autoMaxScore,
+        teacher_band: null,
+        teacher_feedback: null,
+        status: "COMPLETED",
+        submitted_at: nowIso,
+        reviewed_at: null,
       },
-    },
-    create: {
-      studentId: DEFAULT_STUDENT_ID,
-      dayNumber,
-      skill: lesson.skill,
-      answersJson,
-      selfChecklistJson,
-      durationSeconds: normalizedDuration,
-      autoScore,
-      autoMaxScore,
-      status: "COMPLETED",
-      submittedAt,
-    },
-    update: {
-      skill: lesson.skill,
-      answersJson,
-      selfChecklistJson,
-      durationSeconds: normalizedDuration,
-      autoScore,
-      autoMaxScore,
-      status: "COMPLETED",
-      submittedAt,
-      teacherBand: null,
-      teacherFeedback: null,
-      reviewedAt: null,
-    },
-  });
+      { onConflict: "student_id,day_number" }
+    )
+    .select("*")
+    .single();
+
+  if (upsertError || !upserted) {
+    return NextResponse.json(
+      { error: "Failed to save submission" },
+      { status: 500 }
+    );
+  }
+
+  const submission = mapSubmissionRow(upserted);
 
   return NextResponse.json(
-    gradingResult ? { submission, gradingResult } : { submission }
+    gradingResult !== undefined ? { submission, gradingResult } : { submission }
   );
 }

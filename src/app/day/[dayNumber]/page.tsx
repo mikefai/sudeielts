@@ -2,16 +2,17 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
-import { isStudentOrTeacherAuthenticated } from "@/lib/auth";
-import { prisma } from "@/lib/db";
+import {
+  getAuthenticatedSession,
+  mapLessonRow,
+  mapSubmissionRow,
+} from "@/lib/supabase/queries";
 import { TOTAL_CURRICULUM_DAYS } from "@/lib/progress";
 import { ReadingWorkspace } from "@/components/ReadingWorkspace";
 import { SpeakingWorkspace } from "@/components/SpeakingWorkspace";
 import { StudentLoginForm } from "@/components/StudentLoginForm";
 import { WritingWorkspace } from "@/components/WritingWorkspace";
 import type { ReadingContent, SpeakingContent, WritingContent } from "@/types/ielts";
-
-const DEFAULT_STUDENT_ID = "default-student";
 
 function parseDayNumberParam(raw: string): number | null {
   if (!/^\d+$/.test(raw)) {
@@ -48,8 +49,8 @@ async function DaySessionContent({
 }) {
   await connection();
 
-  const authenticated = await isStudentOrTeacherAuthenticated();
-  if (!authenticated) {
+  const session = await getAuthenticatedSession();
+  if (!session) {
     return <StudentLoginForm />;
   }
 
@@ -60,23 +61,26 @@ async function DaySessionContent({
     notFound();
   }
 
-  const [lesson, submission] = await Promise.all([
-    prisma.dailyLesson.findUnique({
-      where: { dayNumber },
-    }),
-    prisma.submission.findUnique({
-      where: {
-        studentId_dayNumber: {
-          studentId: DEFAULT_STUDENT_ID,
-          dayNumber,
-        },
-      },
-    }),
+  const [{ data: rawLesson }, { data: rawSubmission }] = await Promise.all([
+    session.supabase
+      .from("daily_lessons")
+      .select("*")
+      .eq("day_number", dayNumber)
+      .maybeSingle(),
+    session.supabase
+      .from("submissions")
+      .select("*")
+      .eq("student_id", session.user.id)
+      .eq("day_number", dayNumber)
+      .maybeSingle(),
   ]);
 
-  if (!lesson) {
+  if (!rawLesson) {
     notFound();
   }
+
+  const lesson = mapLessonRow(rawLesson);
+  const submission = rawSubmission ? mapSubmissionRow(rawSubmission) : null;
 
   const renderWorkspace = () => {
     if (lesson.skill === "READING") {
@@ -200,7 +204,7 @@ async function DaySessionContent({
             </div>
             {submission.reviewedAt && (
               <span className="text-xs font-medium text-violet-700">
-                Reviewed on {submission.reviewedAt.toLocaleDateString("en-US", {
+                Reviewed on {new Date(submission.reviewedAt).toLocaleDateString("en-US", {
                   month: "short",
                   day: "numeric",
                   year: "numeric",

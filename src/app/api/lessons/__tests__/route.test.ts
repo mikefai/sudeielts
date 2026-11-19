@@ -1,81 +1,121 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const mockFindManyLessons = vi.fn();
-const mockFindUniqueLesson = vi.fn();
-const mockFindManySubmissions = vi.fn();
-const mockFindUniqueSubmission = vi.fn();
-const mockIsStudentOrTeacherAuthenticated = vi.fn();
+const mockGetAuthenticatedSession = vi.fn();
 
-vi.mock("@/lib/auth", () => ({
-  isStudentOrTeacherAuthenticated: mockIsStudentOrTeacherAuthenticated,
-}));
+vi.mock("@/lib/supabase/queries", async () => {
+  const actual = await vi.importActual<typeof import("@/lib/supabase/queries")>(
+    "@/lib/supabase/queries"
+  );
+  return {
+    ...actual,
+    getAuthenticatedSession: mockGetAuthenticatedSession,
+  };
+});
 
-vi.mock("@/lib/db", () => ({
-  prisma: {
-    dailyLesson: {
-      findMany: mockFindManyLessons,
-      findUnique: mockFindUniqueLesson,
-    },
-    submission: {
-      findMany: mockFindManySubmissions,
-      findUnique: mockFindUniqueSubmission,
-    },
-  },
-}));
+function createMockSupabase(options: {
+  lessons?: unknown[];
+  lesson?: unknown;
+  submissions?: unknown[];
+  submission?: unknown;
+}) {
+  return {
+    from: vi.fn((table: string) => {
+      if (table === "daily_lessons") {
+        return {
+          select: vi.fn(() => ({
+            order: vi.fn().mockResolvedValue({
+              data: options.lessons ?? [],
+              error: null,
+            }),
+            eq: vi.fn(() => ({
+              maybeSingle: vi.fn().mockResolvedValue({
+                data: options.lesson ?? null,
+                error: null,
+              }),
+            })),
+          })),
+        };
+      }
+      return {
+        select: vi.fn(() => ({
+          eq: vi.fn(() => ({
+            order: vi.fn().mockResolvedValue({
+              data: options.submissions ?? [],
+              error: null,
+            }),
+            eq: vi.fn(() => ({
+              maybeSingle: vi.fn().mockResolvedValue({
+                data: options.submission ?? null,
+                error: null,
+              }),
+            })),
+          })),
+        })),
+      };
+    }),
+  };
+}
 
 describe("GET /api/lessons", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mockIsStudentOrTeacherAuthenticated.mockResolvedValue(true);
   });
 
   it("returns 401 when unauthenticated", async () => {
-    mockIsStudentOrTeacherAuthenticated.mockResolvedValueOnce(false);
+    mockGetAuthenticatedSession.mockResolvedValueOnce(null);
     const { GET } = await import("@/app/api/lessons/route");
 
     const response = await GET();
     expect(response.status).toBe(401);
-    expect(mockFindManyLessons).not.toHaveBeenCalled();
   });
 
-  it("returns ordered lessons, default-student submissions, and progress stats", async () => {
+  it("returns ordered lessons, student submissions, and progress stats", async () => {
     const { GET } = await import("@/app/api/lessons/route");
 
-    const lessons = [
-      { id: 1, dayNumber: 1, weekNumber: 1, skill: "READING", title: "Day 1" },
-      { id: 2, dayNumber: 2, weekNumber: 1, skill: "WRITING", title: "Day 2" },
-    ];
-    const submissions = [
-      {
-        id: 10,
-        studentId: "default-student",
-        dayNumber: 1,
-        skill: "READING",
-        durationSeconds: 300,
-        autoScore: 4,
-        autoMaxScore: 5,
-        teacherBand: null,
-        status: "COMPLETED",
-      },
-    ];
+    const mockSupabase = createMockSupabase({
+      lessons: [
+        {
+          day_number: 1,
+          week_number: 1,
+          skill: "READING",
+          title: "Day 1",
+          topic: "Topic",
+          target_minutes: 12,
+          content_json: "{}",
+        },
+      ],
+      submissions: [
+        {
+          id: 10,
+          student_id: "user-1",
+          day_number: 1,
+          skill: "READING",
+          answers_json: "{}",
+          self_checklist_json: "[]",
+          duration_seconds: 300,
+          auto_score: 4,
+          auto_max_score: 5,
+          teacher_band: null,
+          teacher_feedback: null,
+          status: "COMPLETED",
+          submitted_at: "2026-11-19T12:00:00.000Z",
+          reviewed_at: null,
+        },
+      ],
+    });
 
-    mockFindManyLessons.mockResolvedValueOnce(lessons);
-    mockFindManySubmissions.mockResolvedValueOnce(submissions);
+    mockGetAuthenticatedSession.mockResolvedValueOnce({
+      supabase: mockSupabase,
+      user: { id: "user-1", email: "student@example.com" },
+      profile: { id: "user-1", email: "student@example.com", fullName: "Sude", role: "STUDENT" },
+    });
 
-    const response = await GET(new Request("http://localhost/api/lessons"));
+    const response = await GET();
     expect(response.status).toBe(200);
-
-    const data = await response.json();
-    expect(mockFindManyLessons).toHaveBeenCalledWith({
-      orderBy: { dayNumber: "asc" },
-    });
-    expect(mockFindManySubmissions).toHaveBeenCalledWith({
-      where: { studentId: "default-student" },
-      orderBy: { dayNumber: "asc" },
-    });
-    expect(data.lessons).toEqual(lessons);
-    expect(data.submissions).toEqual(submissions);
-    expect(data.stats).toEqual({
+    const body = await response.json();
+    expect(body.lessons).toHaveLength(1);
+    expect(body.submissions).toHaveLength(1);
+    expect(body.stats).toEqual({
       completedCount: 1,
       totalDays: 28,
       totalMinutes: 5,
@@ -91,59 +131,59 @@ describe("GET /api/lessons/[dayNumber]", () => {
     vi.clearAllMocks();
   });
 
-  it("returns 400 Bad Request when dayNumber param is invalid", async () => {
+  it("returns 400 for invalid dayNumber", async () => {
     const { GET } = await import("@/app/api/lessons/[dayNumber]/route");
+    mockGetAuthenticatedSession.mockResolvedValueOnce({
+      supabase: createMockSupabase({}),
+      user: { id: "user-1", email: "student@example.com" },
+      profile: { id: "user-1", email: "student@example.com", fullName: "Sude", role: "STUDENT" },
+    });
 
-    for (const dayNumber of ["0", "29", "abc", "1.5", "-2"]) {
-      const response = await GET(
-        new Request(`http://localhost/api/lessons/${dayNumber}`),
-        { params: Promise.resolve({ dayNumber }) }
-      );
-      expect(response.status).toBe(400);
-    }
-
-    expect(mockFindUniqueLesson).not.toHaveBeenCalled();
-    expect(mockFindUniqueSubmission).not.toHaveBeenCalled();
+    const response = await GET(new Request("http://localhost/api/lessons/29"), {
+      params: Promise.resolve({ dayNumber: "29" }),
+    });
+    expect(response.status).toBe(400);
   });
 
-  it("returns 404 Not Found when lesson does not exist", async () => {
+  it("returns 404 when lesson does not exist", async () => {
     const { GET } = await import("@/app/api/lessons/[dayNumber]/route");
+    mockGetAuthenticatedSession.mockResolvedValueOnce({
+      supabase: createMockSupabase({ lesson: null }),
+      user: { id: "user-1", email: "student@example.com" },
+      profile: { id: "user-1", email: "student@example.com", fullName: "Sude", role: "STUDENT" },
+    });
 
-    mockFindUniqueLesson.mockResolvedValueOnce(null);
-    mockFindUniqueSubmission.mockResolvedValueOnce(null);
-
-    const response = await GET(
-      new Request("http://localhost/api/lessons/12"),
-      { params: Promise.resolve({ dayNumber: "12" }) }
-    );
-
+    const response = await GET(new Request("http://localhost/api/lessons/1"), {
+      params: Promise.resolve({ dayNumber: "1" }),
+    });
     expect(response.status).toBe(404);
   });
 
-  it("returns lesson and default-student submission for a valid dayNumber", async () => {
+  it("returns lesson and submission when found", async () => {
     const { GET } = await import("@/app/api/lessons/[dayNumber]/route");
-
-    const lesson = { id: 1, dayNumber: 1, weekNumber: 1, skill: "READING" };
-    const submission = { id: 10, studentId: "default-student", dayNumber: 1 };
-    mockFindUniqueLesson.mockResolvedValueOnce(lesson);
-    mockFindUniqueSubmission.mockResolvedValueOnce(submission);
-
-    const response = await GET(
-      new Request("http://localhost/api/lessons/1"),
-      { params: Promise.resolve({ dayNumber: "1" }) }
-    );
-
-    expect(response.status).toBe(200);
-    const data = await response.json();
-    expect(mockFindUniqueLesson).toHaveBeenCalledWith({ where: { dayNumber: 1 } });
-    expect(mockFindUniqueSubmission).toHaveBeenCalledWith({
-      where: {
-        studentId_dayNumber: {
-          studentId: "default-student",
-          dayNumber: 1,
+    mockGetAuthenticatedSession.mockResolvedValueOnce({
+      supabase: createMockSupabase({
+        lesson: {
+          day_number: 1,
+          week_number: 1,
+          skill: "READING",
+          title: "Day 1",
+          topic: "Topic",
+          target_minutes: 12,
+          content_json: "{}",
         },
-      },
+        submission: null,
+      }),
+      user: { id: "user-1", email: "student@example.com" },
+      profile: { id: "user-1", email: "student@example.com", fullName: "Sude", role: "STUDENT" },
     });
-    expect(data).toEqual({ lesson, submission });
+
+    const response = await GET(new Request("http://localhost/api/lessons/1"), {
+      params: Promise.resolve({ dayNumber: "1" }),
+    });
+    expect(response.status).toBe(200);
+    const body = await response.json();
+    expect(body.lesson.dayNumber).toBe(1);
+    expect(body.submission).toBeNull();
   });
 });

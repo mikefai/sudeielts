@@ -1,76 +1,59 @@
-import { NextResponse } from "next/server";
-import { isTeacherAuthenticated } from "@/lib/auth";
-import { prisma } from "@/lib/db";
+import {
+  getAuthenticatedSession,
+  mapSubmissionRow,
+} from "@/lib/supabase/queries";
 
-const DEFAULT_STUDENT_ID = "default-student";
+const CSV_HEADER =
+  "dayNumber,skill,status,durationMinutes,autoScore,autoMaxScore,teacherBand,teacherFeedback,submittedAt";
 
-const CSV_HEADER = [
-  "dayNumber",
-  "skill",
-  "status",
-  "durationMinutes",
-  "autoScore",
-  "autoMaxScore",
-  "teacherBand",
-  "teacherFeedback",
-  "submittedAt",
-].join(",");
-
-/**
- * Escapes a single CSV cell per RFC 4180 and neutralizes spreadsheet formula prefixes.
- */
 function escapeCsvCell(value: string | number | null | undefined): string {
   if (value === null || value === undefined) {
     return "";
   }
-  let str = String(value);
-  if (/^[=+\-@\t\r]/.test(str)) {
-    str = `'${str}`;
+  const str = String(value);
+  const formulaSafe = /^[=+\-@\t\r]/.test(str) ? `'${str}` : str;
+  if (/[",\n\r]/.test(formulaSafe)) {
+    return `"${formulaSafe.replace(/"/g, '""')}"`;
   }
-  if (/[",\r\n]/.test(str)) {
-    return `"${str.replace(/"/g, '""')}"`;
-  }
-  return str;
+  return formulaSafe;
 }
 
 export async function GET(request?: Request) {
-  // Access request.url when present so Cache Components treats this handler as dynamic.
   void request?.url;
 
-  if (!(await isTeacherAuthenticated())) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const session = await getAuthenticatedSession();
+  if (!session || session.profile.role !== "TEACHER") {
+    return Response.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const submissions = await prisma.submission.findMany({
-    where: { studentId: DEFAULT_STUDENT_ID },
-    orderBy: { dayNumber: "asc" },
-  });
+  const { data: rawSubmissions } = await session.supabase
+    .from("submissions")
+    .select("*")
+    .order("day_number", { ascending: true });
 
-  const rows = submissions.map((submission) => {
-    const durationMinutes = Math.round(
-      Math.max(0, submission.durationSeconds) / 60
-    );
-    const submittedAt =
-      submission.submittedAt instanceof Date
-        ? submission.submittedAt.toISOString()
-        : String(submission.submittedAt ?? "");
+  const submissions = (rawSubmissions ?? []).map((row) => mapSubmissionRow(row));
 
-    return [
-      escapeCsvCell(submission.dayNumber),
-      escapeCsvCell(submission.skill),
-      escapeCsvCell(submission.status),
-      escapeCsvCell(durationMinutes),
-      escapeCsvCell(submission.autoScore),
-      escapeCsvCell(submission.autoMaxScore),
-      escapeCsvCell(submission.teacherBand),
-      escapeCsvCell(submission.teacherFeedback),
-      escapeCsvCell(submittedAt),
-    ].join(",");
-  });
+  const lines = [
+    CSV_HEADER,
+    ...submissions.map((row) => {
+      const durationMinutes = Math.round(row.durationSeconds / 60);
+      return [
+        escapeCsvCell(row.dayNumber),
+        escapeCsvCell(row.skill),
+        escapeCsvCell(row.status),
+        escapeCsvCell(durationMinutes),
+        escapeCsvCell(row.autoScore),
+        escapeCsvCell(row.autoMaxScore),
+        escapeCsvCell(row.teacherBand),
+        escapeCsvCell(row.teacherFeedback),
+        escapeCsvCell(row.submittedAt),
+      ].join(",");
+    }),
+  ];
 
-  const csv = [CSV_HEADER, ...rows].join("\n");
+  const csvBody = lines.join("\r\n");
 
-  return new NextResponse(csv, {
+  return new Response(csvBody, {
     status: 200,
     headers: {
       "Content-Type": "text/csv; charset=utf-8",

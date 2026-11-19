@@ -1,14 +1,15 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
-import { isStudentOrTeacherAuthenticated } from "@/lib/auth";
-import { prisma } from "@/lib/db";
+import {
+  getAuthenticatedSession,
+  mapLessonRow,
+  mapSubmissionRow,
+} from "@/lib/supabase/queries";
 import { summarizeProgress } from "@/lib/progress";
 import { StreakSummary } from "@/components/StreakSummary";
 import { DashboardGrid } from "@/components/DashboardGrid";
 import { StudentLoginForm } from "@/components/StudentLoginForm";
 import { StudentLogoutButton } from "@/components/StudentLogoutButton";
-
-const DEFAULT_STUDENT_ID = "default-student";
 
 function DashboardSkeleton() {
   return (
@@ -30,44 +31,39 @@ function DashboardSkeleton() {
 async function DashboardContent() {
   await connection();
 
-  const authenticated = await isStudentOrTeacherAuthenticated();
-  if (!authenticated) {
+  const session = await getAuthenticatedSession();
+  if (!session) {
     return <StudentLoginForm />;
   }
 
-  const [lessons, submissions] = await Promise.all([
-    prisma.dailyLesson.findMany({
-      orderBy: { dayNumber: "asc" },
-      select: {
-        dayNumber: true,
-        weekNumber: true,
-        skill: true,
-        title: true,
-        topic: true,
-        targetMinutes: true,
-      },
-    }),
-    prisma.submission.findMany({
-      where: { studentId: DEFAULT_STUDENT_ID },
-      orderBy: { dayNumber: "asc" },
-      select: {
-        dayNumber: true,
-        skill: true,
-        durationSeconds: true,
-        autoScore: true,
-        autoMaxScore: true,
-        teacherBand: true,
-        status: true,
-      },
-    }),
+  const [{ data: rawLessons }, { data: rawSubmissions }] = await Promise.all([
+    session.supabase
+      .from("daily_lessons")
+      .select("day_number, week_number, skill, title, topic, target_minutes, content_json")
+      .order("day_number", { ascending: true }),
+    session.supabase
+      .from("submissions")
+      .select("*")
+      .eq("student_id", session.user.id)
+      .order("day_number", { ascending: true }),
   ]);
 
+  const lessons = (rawLessons ?? []).map(mapLessonRow);
+  const submissions = (rawSubmissions ?? []).map((row) => mapSubmissionRow(row));
+
   const stats = summarizeProgress(submissions);
-  const studentName = process.env.STUDENT_NAME || "Sude";
+  const studentName =
+    session.profile.fullName ||
+    session.profile.email ||
+    process.env.STUDENT_NAME ||
+    "Student";
 
   return (
     <div className="space-y-8">
-      <div className="flex justify-end">
+      <div className="flex items-center justify-between gap-4">
+        <p className="text-xs text-slate-500">
+          Signed in as <span className="font-medium text-slate-700">{session.user.email}</span>
+        </p>
         <StudentLogoutButton />
       </div>
       <StreakSummary stats={stats} studentName={studentName} />

@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
-import { isStudentOrTeacherAuthenticated } from "@/lib/auth";
-import { prisma } from "@/lib/db";
+import {
+  getAuthenticatedSession,
+  mapLessonRow,
+  mapSubmissionRow,
+} from "@/lib/supabase/queries";
 import { TOTAL_CURRICULUM_DAYS } from "@/lib/progress";
-
-const DEFAULT_STUDENT_ID = "default-student";
 
 function parseDayNumberParam(raw: string): number | null {
   if (!/^\d+$/.test(raw)) {
@@ -26,7 +27,8 @@ export async function GET(
 ) {
   void request.url;
 
-  if (!(await isStudentOrTeacherAuthenticated())) {
+  const session = await getAuthenticatedSession();
+  if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
@@ -40,23 +42,26 @@ export async function GET(
     );
   }
 
-  const [lesson, submission] = await Promise.all([
-    prisma.dailyLesson.findUnique({
-      where: { dayNumber },
-    }),
-    prisma.submission.findUnique({
-      where: {
-        studentId_dayNumber: {
-          studentId: DEFAULT_STUDENT_ID,
-          dayNumber,
-        },
-      },
-    }),
+  const [{ data: rawLesson }, { data: rawSubmission }] = await Promise.all([
+    session.supabase
+      .from("daily_lessons")
+      .select("*")
+      .eq("day_number", dayNumber)
+      .maybeSingle(),
+    session.supabase
+      .from("submissions")
+      .select("*")
+      .eq("student_id", session.user.id)
+      .eq("day_number", dayNumber)
+      .maybeSingle(),
   ]);
 
-  if (!lesson) {
+  if (!rawLesson) {
     return NextResponse.json({ error: "Lesson not found" }, { status: 404 });
   }
 
-  return NextResponse.json({ lesson, submission });
+  return NextResponse.json({
+    lesson: mapLessonRow(rawLesson),
+    submission: rawSubmission ? mapSubmissionRow(rawSubmission) : null,
+  });
 }
