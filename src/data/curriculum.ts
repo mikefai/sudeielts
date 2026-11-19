@@ -371,6 +371,19 @@ export const CURRICULUM_28_DAYS: DailyLessonSeed[] = [
           options: ["TRUE", "FALSE", "NOT GIVEN"],
           acceptedAnswers: ["TRUE"],
           explanation: "Paragraph 3 states bilingualism 'consistently delays the onset of dementia symptoms by four to five years.'"
+        },
+        {
+          id: "d10-q5",
+          type: "mcq",
+          prompt: "According to the final paragraph, what social skill does navigating multiple languages encourage?",
+          options: [
+            "A. Faster reaction times in laboratory tests",
+            "B. Understanding that other people hold different knowledge and viewpoints",
+            "C. Eliminating interference in the prefrontal cortex",
+            "D. Preventing age-related memory decline"
+          ],
+          acceptedAnswers: ["B"],
+          explanation: "Paragraph 4 states navigating multiple linguistic communities 'fosters perspective-taking—the ability to recognise that others hold different knowledge and viewpoints.'"
         }
       ]
     }
@@ -470,6 +483,13 @@ export const CURRICULUM_28_DAYS: DailyLessonSeed[] = [
           options: ["TRUE", "FALSE", "NOT GIVEN"],
           acceptedAnswers: ["FALSE"],
           explanation: "Alvin was a deep-sea submersible exploring the Galápagos Rift; Europa and Enceladus are mentioned only in connection with astrobiologists."
+        },
+        {
+          id: "d13-q5",
+          type: "fill",
+          prompt: "In giant tubeworms, oxygen and sulphide are transported to internal bacteria by bright-red ________.",
+          acceptedAnswers: ["haemoglobin", "hemoglobin"],
+          explanation: "Paragraph 3 states bacteria are 'nourished by oxygen and sulphide delivered via the worm's bright-red haemoglobin.'"
         }
       ]
     }
@@ -580,6 +600,14 @@ export const CURRICULUM_28_DAYS: DailyLessonSeed[] = [
           options: ["TRUE", "FALSE", "NOT GIVEN"],
           acceptedAnswers: ["TRUE"],
           explanation: "Paragraph 4 states that without an abundant, affordable writing surface, Gutenberg's press 'would have remained a technical curiosity.'"
+        },
+        {
+          id: "d16-q5",
+          type: "tfng",
+          prompt: "Papermaking knowledge travelled directly from Han dynasty China to medieval Italy without passing through Central Asia.",
+          options: ["TRUE", "FALSE", "NOT GIVEN"],
+          acceptedAnswers: ["FALSE"],
+          explanation: "Paragraph 2 and 3 trace papermaking westward into Central Asia (Samarkand and Baghdad) in the eighth century before reaching Europe via Islamic Spain and Italy in the twelfth century."
         }
       ]
     }
@@ -594,7 +622,7 @@ export const CURRICULUM_28_DAYS: DailyLessonSeed[] = [
     content: {
       taskType: "TASK_2",
       prompt: "Some people believe that governments should invest public money primarily in scientific research rather than the arts. Discuss both views and give your own opinion.",
-      minWords: 250,
+      minWords: 260,
       tips: [
         "Give balanced treatment to both perspectives before stating your own reasoned position.",
         "For science: measurable economic returns, healthcare breakthroughs, climate mitigation.",
@@ -679,6 +707,14 @@ export const CURRICULUM_28_DAYS: DailyLessonSeed[] = [
           options: ["TRUE", "FALSE", "NOT GIVEN"],
           acceptedAnswers: ["FALSE"],
           explanation: "Paragraph 4 concludes economists view vertical farming 'not as a replacement for traditional farming, but as a targeted complement.'"
+        },
+        {
+          id: "d19-q5",
+          type: "tfng",
+          prompt: "Vertical farms located near city centres can deliver leafy greens to supermarkets faster than rural farms.",
+          options: ["TRUE", "FALSE", "NOT GIVEN"],
+          acceptedAnswers: ["TRUE"],
+          explanation: "Paragraph 2 states positioning farms near city centres 'allows leafy greens and herbs to reach supermarkets within hours of harvest.'"
         }
       ]
     }
@@ -693,7 +729,7 @@ export const CURRICULUM_28_DAYS: DailyLessonSeed[] = [
     content: {
       taskType: "TASK_1",
       prompt: "The table below shows the projected percentage of the population in three age groups in Japan, Brazil, and Nigeria in 2030 and 2050. Summarise the main features and make comparisons.",
-      minWords: 150,
+      minWords: 160,
       dataTable: {
         headers: ["Country (Year)", "Under 18 (%)", "18–64 (%)", "65 and Over (%)"],
         rows: [
@@ -791,6 +827,21 @@ export const CURRICULUM_28_DAYS: DailyLessonSeed[] = [
           options: ["TRUE", "FALSE", "NOT GIVEN"],
           acceptedAnswers: ["FALSE"],
           explanation: "Paragraph 4 notes that even when individuals feel adapted to fatigue, 'objective tests show steep declines in memory retention'."
+        },
+        {
+          id: "d22-q5",
+          type: "fill",
+          prompt: "During slow-wave sleep, the ________ temporarily stores new facts before transferring them for long-term storage.",
+          acceptedAnswers: ["hippocampus"],
+          explanation: "Paragraph 2 describes the hippocampus as 'a seahorse-shaped structure that temporarily stores new facts'."
+        },
+        {
+          id: "d22-q6",
+          type: "tfng",
+          prompt: "Sleeping fewer than six hours a night affects slow-wave sleep more severely than REM sleep.",
+          options: ["TRUE", "FALSE", "NOT GIVEN"],
+          acceptedAnswers: ["FALSE"],
+          explanation: "Paragraph 4 states chronic sleep restriction below six hours 'disrupts both stages, disproportionately cutting into late-night REM periods.'"
         }
       ]
     }
@@ -805,7 +856,7 @@ export const CURRICULUM_28_DAYS: DailyLessonSeed[] = [
     content: {
       taskType: "TASK_2",
       prompt: "Single-use plastic packaging should be completely banned by law, even if this increases the cost of everyday goods. To what extent do you agree or disagree?",
-      minWords: 250,
+      minWords: 270,
       tips: [
         "Decide whether you strongly agree, strongly disagree, or hold a nuanced partial view (e.g., ban non-essential retail plastics while exempting sterile medical packaging).",
         "Address the 'even if this increases costs' clause directly—don't ignore the economic trade-off.",
@@ -891,6 +942,27 @@ export const CURRICULUM_28_DAYS: DailyLessonSeed[] = [
           options: ["TRUE", "FALSE", "NOT GIVEN"],
           acceptedAnswers: ["NOT GIVEN"],
           explanation: "The passage mentions compensation schemes for farmers elsewhere, not who funded Yellowstone's 1995 project."
+        },
+        {
+          id: "d25-q5",
+          type: "mcq",
+          prompt: "Why do ecologists warn against assuming Yellowstone's results apply everywhere?",
+          options: [
+            "A. Grey wolves cannot survive in warmer climates.",
+            "B. Livestock grazing and roads in human-dominated areas can cause conflict.",
+            "C. Beaver dams frequently flood nearby agricultural fields.",
+            "D. Songbird populations only recover in national parks."
+          ],
+          acceptedAnswers: ["B"],
+          explanation: "Paragraph 4 notes that in human-dominated landscapes 'where livestock grazing and roads fragment habitats, reintroducing large predators requires careful compensation schemes and community consultation to prevent conflict with local farmers.'"
+        },
+        {
+          id: "d25-q6",
+          type: "tfng",
+          prompt: "Beaver dams in Yellowstone helped reduce erosion along riverbanks.",
+          options: ["TRUE", "FALSE", "NOT GIVEN"],
+          acceptedAnswers: ["TRUE"],
+          explanation: "Paragraph 3 states beaver dams 'slowed river currents, created wetland habitats, and stabilised eroding banks.'"
         }
       ]
     }
@@ -905,7 +977,7 @@ export const CURRICULUM_28_DAYS: DailyLessonSeed[] = [
     content: {
       taskType: "TASK_1",
       prompt: "The table compares annual visitor numbers and ticket revenue across four national museums in 2023. Summarise the information by selecting and reporting the main features, and make comparisons where relevant.",
-      minWords: 150,
+      minWords: 170,
       dataTable: {
         headers: ["Museum", "Total Visitors (Millions)", "Free-Entry Share (%)", "Annual Ticket Revenue ($M)"],
         rows: [
@@ -999,6 +1071,21 @@ export const CURRICULUM_28_DAYS: DailyLessonSeed[] = [
           options: ["TRUE", "FALSE", "NOT GIVEN"],
           acceptedAnswers: ["TRUE"],
           explanation: "Paragraph 4 notes France's index 'has nudged several laptop makers to replace proprietary screws with standard fasteners'."
+        },
+        {
+          id: "d28-q5",
+          type: "fill",
+          prompt: "Adding two years to the average lifespan of smartphones could reduce lifecycle carbon emissions by roughly a ________.",
+          acceptedAnswers: ["third", "1/3"],
+          explanation: "Paragraph 2 states extending smartphone lifespan by two years 'would cut their lifecycle carbon emissions by roughly a third.'"
+        },
+        {
+          id: "d28-q6",
+          type: "tfng",
+          prompt: "Using standard fasteners forced laptop makers in France to abandon waterproof ratings.",
+          options: ["TRUE", "FALSE", "NOT GIVEN"],
+          acceptedAnswers: ["FALSE"],
+          explanation: "Paragraph 4 states laptop makers replaced proprietary screws 'without sacrificing slim profiles or waterproof ratings.'"
         }
       ]
     }

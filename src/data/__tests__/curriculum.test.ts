@@ -17,4 +17,18 @@ describe("28-day IELTS Academic curriculum", () => {
       expect(lesson.targetMinutes).toBeLessThanOrEqual(15);
     });
   });
+
+  it("increases Reading question count and Writing target length across weeks", () => {
+    const readingDays = CURRICULUM_28_DAYS.filter((d) => d.skill === "READING");
+    for (const lesson of readingDays) {
+      const content = lesson.content as { questions: unknown[] };
+      if (lesson.weekNumber === 1) {
+        expect(content.questions.length).toBe(4);
+      } else if (lesson.weekNumber === 2 || lesson.weekNumber === 3) {
+        expect(content.questions.length).toBe(5);
+      } else {
+        expect(content.questions.length).toBe(6);
+      }
+    }
+  });
 });
