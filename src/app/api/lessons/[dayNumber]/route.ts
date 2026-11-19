@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { isStudentOrTeacherAuthenticated } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { TOTAL_CURRICULUM_DAYS } from "@/lib/progress";
 
@@ -24,6 +25,10 @@ export async function GET(
   context: { params: Promise<{ dayNumber: string }> }
 ) {
   void request.url;
+
+  if (!(await isStudentOrTeacherAuthenticated())) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
 
   const { dayNumber: rawDayNumber } = await context.params;
   const dayNumber = parseDayNumberParam(rawDayNumber);

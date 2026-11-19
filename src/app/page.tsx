@@ -1,9 +1,12 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
+import { isStudentOrTeacherAuthenticated } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { summarizeProgress } from "@/lib/progress";
 import { StreakSummary } from "@/components/StreakSummary";
 import { DashboardGrid } from "@/components/DashboardGrid";
+import { StudentLoginForm } from "@/components/StudentLoginForm";
+import { StudentLogoutButton } from "@/components/StudentLogoutButton";
 
 const DEFAULT_STUDENT_ID = "default-student";
 
@@ -26,6 +29,11 @@ function DashboardSkeleton() {
 
 async function DashboardContent() {
   await connection();
+
+  const authenticated = await isStudentOrTeacherAuthenticated();
+  if (!authenticated) {
+    return <StudentLoginForm />;
+  }
 
   const [lessons, submissions] = await Promise.all([
     prisma.dailyLesson.findMany({
@@ -59,6 +67,9 @@ async function DashboardContent() {
 
   return (
     <div className="space-y-8">
+      <div className="flex justify-end">
+        <StudentLogoutButton />
+      </div>
       <StreakSummary stats={stats} studentName={studentName} />
       <DashboardGrid lessons={lessons} submissions={submissions} />
     </div>

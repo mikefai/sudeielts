@@ -4,6 +4,11 @@ const mockFindManyLessons = vi.fn();
 const mockFindUniqueLesson = vi.fn();
 const mockFindManySubmissions = vi.fn();
 const mockFindUniqueSubmission = vi.fn();
+const mockIsStudentOrTeacherAuthenticated = vi.fn();
+
+vi.mock("@/lib/auth", () => ({
+  isStudentOrTeacherAuthenticated: mockIsStudentOrTeacherAuthenticated,
+}));
 
 vi.mock("@/lib/db", () => ({
   prisma: {
@@ -21,6 +26,16 @@ vi.mock("@/lib/db", () => ({
 describe("GET /api/lessons", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockIsStudentOrTeacherAuthenticated.mockResolvedValue(true);
+  });
+
+  it("returns 401 when unauthenticated", async () => {
+    mockIsStudentOrTeacherAuthenticated.mockResolvedValueOnce(false);
+    const { GET } = await import("@/app/api/lessons/route");
+
+    const response = await GET();
+    expect(response.status).toBe(401);
+    expect(mockFindManyLessons).not.toHaveBeenCalled();
   });
 
   it("returns ordered lessons, default-student submissions, and progress stats", async () => {

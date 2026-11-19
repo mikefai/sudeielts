@@ -253,3 +253,65 @@ describe("teacher login & logout route handlers", () => {
     expect(setCookieHeader).toContain("Max-Age=0");
   });
 });
+
+describe("student session auth & role isolation", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it("isolates student and teacher tokens", async () => {
+    const {
+      createStudentSessionToken,
+      verifyStudentSessionToken,
+    } = await import("@/lib/auth");
+
+    const studentToken = createStudentSessionToken();
+    const teacherToken = createTeacherSessionToken();
+
+    expect(verifyStudentSessionToken(studentToken)).toBe(true);
+    expect(verifyTeacherSessionToken(studentToken)).toBe(false);
+    expect(verifyStudentSessionToken(teacherToken)).toBe(false);
+  });
+
+  it("logs in student with STUDENT_PASSCODE and clears cookie on logout", async () => {
+    const { POST: studentLoginPost } = await import(
+      "@/app/api/student/login/route"
+    );
+    const { POST: studentLogoutPost } = await import(
+      "@/app/api/student/logout/route"
+    );
+    const { STUDENT_COOKIE_NAME, verifyStudentSessionToken } = await import(
+      "@/lib/auth"
+    );
+
+    vi.stubEnv("STUDENT_PASSCODE", "student-secret");
+
+    const badRes = await studentLoginPost(
+      new Request("http://localhost/api/student/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ passcode: "wrong" }),
+      })
+    );
+    expect(badRes.status).toBe(401);
+
+    const okRes = await studentLoginPost(
+      new Request("http://localhost/api/student/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ passcode: "student-secret" }),
+      })
+    );
+    expect(okRes.status).toBe(200);
+    const setCookieHeader = okRes.headers.get("set-cookie") ?? "";
+    expect(setCookieHeader).toContain(`${STUDENT_COOKIE_NAME}=`);
+    const match = setCookieHeader.match(
+      new RegExp(`${STUDENT_COOKIE_NAME}=([^;]+)`)
+    );
+    expect(verifyStudentSessionToken(decodeURIComponent(match![1]))).toBe(true);
+
+    const logoutRes = await studentLogoutPost();
+    expect(logoutRes.status).toBe(200);
+    expect(logoutRes.headers.get("set-cookie") ?? "").toContain("Max-Age=0");
+  });
+});

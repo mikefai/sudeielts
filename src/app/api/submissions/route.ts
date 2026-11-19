@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { isStudentOrTeacherAuthenticated } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { gradeReadingSubmission, type ReadingGradeResult } from "@/lib/grading";
 import { TOTAL_CURRICULUM_DAYS } from "@/lib/progress";
@@ -16,6 +17,10 @@ function isValidDayNumber(value: unknown): value is number {
 }
 
 export async function POST(request: Request) {
+  if (!(await isStudentOrTeacherAuthenticated())) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   let body: unknown;
   try {
     body = await request.json();

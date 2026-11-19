@@ -2,10 +2,12 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
+import { isStudentOrTeacherAuthenticated } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { TOTAL_CURRICULUM_DAYS } from "@/lib/progress";
 import { ReadingWorkspace } from "@/components/ReadingWorkspace";
 import { SpeakingWorkspace } from "@/components/SpeakingWorkspace";
+import { StudentLoginForm } from "@/components/StudentLoginForm";
 import { WritingWorkspace } from "@/components/WritingWorkspace";
 import type { ReadingContent, SpeakingContent, WritingContent } from "@/types/ielts";
 
@@ -45,6 +47,11 @@ async function DaySessionContent({
   params: Promise<{ dayNumber: string }>;
 }) {
   await connection();
+
+  const authenticated = await isStudentOrTeacherAuthenticated();
+  if (!authenticated) {
+    return <StudentLoginForm />;
+  }
 
   const { dayNumber: rawDayNumber } = await params;
   const dayNumber = parseDayNumberParam(rawDayNumber);

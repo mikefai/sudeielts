@@ -3,6 +3,11 @@ import type { ReadingContent } from "@/types/ielts";
 
 const mockFindUniqueLesson = vi.fn();
 const mockUpsertSubmission = vi.fn();
+const mockIsStudentOrTeacherAuthenticated = vi.fn();
+
+vi.mock("@/lib/auth", () => ({
+  isStudentOrTeacherAuthenticated: mockIsStudentOrTeacherAuthenticated,
+}));
 
 vi.mock("@/lib/db", () => ({
   prisma: {
@@ -51,6 +56,18 @@ function makePostRequest(body: unknown): Request {
 describe("POST /api/submissions", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockIsStudentOrTeacherAuthenticated.mockResolvedValue(true);
+  });
+
+  it("returns 401 when unauthenticated", async () => {
+    mockIsStudentOrTeacherAuthenticated.mockResolvedValueOnce(false);
+    const { POST } = await import("@/app/api/submissions/route");
+
+    const response = await POST(
+      makePostRequest({ dayNumber: 1, answers: { q1: "TRUE" }, durationSeconds: 60 })
+    );
+    expect(response.status).toBe(401);
+    expect(mockFindUniqueLesson).not.toHaveBeenCalled();
   });
 
   it("returns 400 Bad Request for invalid dayNumber values", async () => {
