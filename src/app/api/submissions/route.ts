@@ -71,6 +71,16 @@ export async function POST(request: Request) {
     normalizedChecklist = selfChecklist;
   }
 
+  if (
+    answers !== undefined &&
+    (typeof answers !== "object" || answers === null || Array.isArray(answers))
+  ) {
+    return NextResponse.json(
+      { error: "answers must be a plain object" },
+      { status: 400 }
+    );
+  }
+
   const lesson = await prisma.dailyLesson.findUnique({
     where: { dayNumber },
   });

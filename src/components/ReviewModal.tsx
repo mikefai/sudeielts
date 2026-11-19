@@ -45,11 +45,30 @@ const BAND_OPTIONS = Array.from({ length: 17 }, (_, index) =>
   (1 + index * 0.5).toFixed(1)
 );
 
-function safeParseJson<T>(raw: string, fallback: T): T {
+function parsePlainObject<T extends object>(
+  raw: string,
+  fallback: T = {} as T
+): T {
   try {
-    return JSON.parse(raw) as T;
+    const parsed: unknown = JSON.parse(raw);
+    if (typeof parsed === "object" && parsed !== null && !Array.isArray(parsed)) {
+      return parsed as T;
+    }
+    return fallback;
   } catch {
     return fallback;
+  }
+}
+
+function parseStringArray(raw: string): string[] {
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) {
+      return [];
+    }
+    return parsed.filter((item): item is string => typeof item === "string");
+  } catch {
+    return [];
   }
 }
 
@@ -351,10 +370,7 @@ export function ReviewModal({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [onClose]);
 
-  const selfChecklist = safeParseJson<string[]>(
-    submission.selfChecklistJson,
-    []
-  );
+  const selfChecklist = parseStringArray(submission.selfChecklistJson);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -433,29 +449,27 @@ export function ReviewModal({
         <div className="flex-1 space-y-6 overflow-y-auto px-6 py-5">
           {lesson.skill === "READING" ? (
             <ReadingReviewBody
-              content={safeParseJson<ReadingContent>(lesson.contentJson, {
+              content={parsePlainObject<ReadingContent>(lesson.contentJson, {
                 passageTitle: lesson.title,
                 passageParagraphs: [],
                 questions: [],
               })}
-              answers={safeParseJson<Record<string, string>>(
-                submission.answersJson,
-                {}
+              answers={parsePlainObject<Record<string, string>>(
+                submission.answersJson
               )}
             />
           ) : null}
 
           {lesson.skill === "WRITING" ? (
             <WritingReviewBody
-              content={safeParseJson<WritingContent>(lesson.contentJson, {
+              content={parsePlainObject<WritingContent>(lesson.contentJson, {
                 taskType: "TASK_2",
                 prompt: "",
                 minWords: 250,
                 tips: [],
               })}
-              answers={safeParseJson<{ text?: string }>(
-                submission.answersJson,
-                {}
+              answers={parsePlainObject<{ text?: string }>(
+                submission.answersJson
               )}
               selfChecklist={selfChecklist}
             />
@@ -463,7 +477,7 @@ export function ReviewModal({
 
           {lesson.skill === "SPEAKING" ? (
             <SpeakingReviewBody
-              content={safeParseJson<SpeakingContent>(lesson.contentJson, {
+              content={parsePlainObject<SpeakingContent>(lesson.contentJson, {
                 part: 2,
                 topicPrompt: "",
                 bulletPoints: [],
@@ -471,10 +485,10 @@ export function ReviewModal({
                 speakSeconds: 120,
                 usefulVocab: [],
               })}
-              answers={safeParseJson<{
+              answers={parsePlainObject<{
                 notes?: string;
                 audioDataUrl?: string | null;
-              }>(submission.answersJson, {})}
+              }>(submission.answersJson)}
               selfChecklist={selfChecklist}
             />
           ) : null}

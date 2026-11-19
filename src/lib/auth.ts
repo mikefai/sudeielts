@@ -7,7 +7,16 @@ export const TEACHER_SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 7;
 const DEV_FALLBACK_SECRET = "dev-local-secret-change-in-production";
 
 function getAuthSecret(): string {
-  return process.env.AUTH_SECRET || DEV_FALLBACK_SECRET;
+  const secret = process.env.AUTH_SECRET?.trim();
+  if (secret) {
+    return secret;
+  }
+  if (process.env.NODE_ENV === "production") {
+    throw new Error(
+      "AUTH_SECRET environment variable must be set in production"
+    );
+  }
+  return DEV_FALLBACK_SECRET;
 }
 
 function signPayload(payload: string): string {
@@ -51,7 +60,32 @@ export function verifyTeacherSessionToken(token: string | undefined): boolean {
     return false;
   }
 
-  return timingSafeEqual(providedBuf, expectedBuf);
+  if (!timingSafeEqual(providedBuf, expectedBuf)) {
+    return false;
+  }
+
+  const payloadParts = payload.split(":");
+  if (payloadParts.length !== 3) {
+    return false;
+  }
+
+  const [prefix, issuedAtStr, nonce] = payloadParts;
+  if (prefix !== "teacher" || !nonce || !/^[0-9a-z]+$/i.test(issuedAtStr)) {
+    return false;
+  }
+
+  const issuedAt = Number.parseInt(issuedAtStr, 36);
+  if (!Number.isSafeInteger(issuedAt) || issuedAt < 0) {
+    return false;
+  }
+
+  const now = Date.now();
+  const maxAgeMs = TEACHER_SESSION_MAX_AGE_SECONDS * 1000;
+  if (issuedAt > now + 60_000 || now - issuedAt > maxAgeMs) {
+    return false;
+  }
+
+  return true;
 }
 
 /**

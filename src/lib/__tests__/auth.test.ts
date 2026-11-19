@@ -1,6 +1,8 @@
+import { createHmac } from "node:crypto";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import {
   TEACHER_COOKIE_NAME,
+  TEACHER_SESSION_MAX_AGE_SECONDS,
   createTeacherSessionToken,
   verifyTeacherSessionToken,
   isTeacherAuthenticated,
@@ -23,6 +25,7 @@ describe("teacher session tokens", () => {
   });
 
   afterEach(() => {
+    vi.useRealTimers();
     vi.unstubAllEnvs();
   });
 
@@ -71,6 +74,69 @@ describe("teacher session tokens", () => {
     vi.stubEnv("AUTH_SECRET", "secret-two");
     expect(verifyTeacherSessionToken(token)).toBe(false);
   });
+
+  it("rejects expired tokens and far-future tokens", () => {
+    vi.useFakeTimers();
+    const baseTime = new Date("2026-11-19T12:00:00.000Z");
+    vi.setSystemTime(baseTime);
+
+    const token = createTeacherSessionToken();
+    expect(verifyTeacherSessionToken(token)).toBe(true);
+
+    // Just within TTL should still be valid
+    vi.setSystemTime(
+      new Date(baseTime.getTime() + TEACHER_SESSION_MAX_AGE_SECONDS * 1000)
+    );
+    expect(verifyTeacherSessionToken(token)).toBe(true);
+
+    // 1ms past TTL should be rejected
+    vi.setSystemTime(
+      new Date(baseTime.getTime() + TEACHER_SESSION_MAX_AGE_SECONDS * 1000 + 1)
+    );
+    expect(verifyTeacherSessionToken(token)).toBe(false);
+
+    // Token issued more than 60s in the future should be rejected
+    vi.stubEnv("AUTH_SECRET", "test-secret");
+    const futureIssuedAt = (baseTime.getTime() + 120_000).toString(36);
+    const futurePayload = `teacher:${futureIssuedAt}:abcdef123456`;
+    const futureSig = createHmac("sha256", "test-secret")
+      .update(futurePayload)
+      .digest("hex");
+    vi.setSystemTime(baseTime);
+    expect(verifyTeacherSessionToken(`${futurePayload}.${futureSig}`)).toBe(
+      false
+    );
+  });
+
+  it("rejects validly signed tokens with malformed payload prefix or structure", () => {
+    vi.stubEnv("AUTH_SECRET", "test-secret");
+    const validIssuedAt = Date.now().toString(36);
+    const malformedPayloads = [
+      `admin:${validIssuedAt}:nonce123`,
+      `teacher:${validIssuedAt}`,
+      `teacher:${validIssuedAt}:`,
+      `teacher:not_base36!:${"nonce123"}`,
+    ];
+
+    for (const payload of malformedPayloads) {
+      const sig = createHmac("sha256", "test-secret")
+        .update(payload)
+        .digest("hex");
+      expect(verifyTeacherSessionToken(`${payload}.${sig}`)).toBe(false);
+    }
+  });
+
+  it("throws an explicit error when AUTH_SECRET is missing in production", () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("AUTH_SECRET", "   ");
+
+    expect(() => createTeacherSessionToken()).toThrow(
+      /AUTH_SECRET environment variable must be set in production/i
+    );
+    expect(() => verifyTeacherSessionToken("teacher:abc:def.1234")).toThrow(
+      /AUTH_SECRET environment variable must be set in production/i
+    );
+  });
 });
 
 describe("isTeacherAuthenticated", () => {
@@ -105,6 +171,7 @@ describe("teacher login & logout route handlers", () => {
   });
 
   afterEach(() => {
+    vi.useRealTimers();
     vi.unstubAllEnvs();
   });
 

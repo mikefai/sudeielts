@@ -215,6 +215,7 @@ describe("TeacherDashboard", () => {
     });
     expect(within(updatedDay2Row).getByText(/REVIEWED/i)).toBeInTheDocument();
     expect(within(updatedDay2Row).getByText(/7\.0/)).toBeInTheDocument();
+    expect(mockRefresh).toHaveBeenCalledTimes(1);
   });
 
   it("displays every Reading question prompt and student answer in ReviewModal", () => {
@@ -269,5 +270,108 @@ describe("TeacherDashboard", () => {
     const audioEl = dialog.querySelector("audio");
     expect(audioEl).not.toBeNull();
     expect(audioEl?.getAttribute("src")).toBe("data:audio/webm;base64,AAAA");
+  });
+
+  it("syncs submissions state when initialSubmissions prop updates", () => {
+    const { rerender } = render(
+      <TeacherDashboard
+        lessons={mockLessons}
+        submissions={[mockSubmissions[0]]}
+        studentName="Sude"
+      />
+    );
+
+    const initialDay2Row = screen.getByRole("row", {
+      name: /Day 2.*Free Public Transport Essay/i,
+    });
+    expect(within(initialDay2Row).getByText(/PENDING/i)).toBeInTheDocument();
+
+    rerender(
+      <TeacherDashboard
+        lessons={mockLessons}
+        submissions={[
+          mockSubmissions[0],
+          {
+            ...mockSubmissions[1],
+            teacherBand: 7.5,
+            status: "REVIEWED",
+          },
+        ]}
+        studentName="Sude"
+      />
+    );
+
+    const syncedDay2Row = screen.getByRole("row", {
+      name: /Day 2.*Free Public Transport Essay/i,
+    });
+    expect(within(syncedDay2Row).getByText(/REVIEWED/i)).toBeInTheDocument();
+    expect(within(syncedDay2Row).getByText(/7\.5/)).toBeInTheDocument();
+  });
+
+  it("renders ReviewModal safely when answersJson or selfChecklistJson is 'null' or malformed", () => {
+    const nullJsonSubmissions = [
+      {
+        ...mockSubmissions[0],
+        answersJson: "null",
+        selfChecklistJson: "null",
+      },
+      {
+        ...mockSubmissions[1],
+        answersJson: "null",
+        selfChecklistJson: "null",
+      },
+      {
+        ...mockSubmissions[2],
+        answersJson: "{invalid-json",
+        selfChecklistJson: "null",
+      },
+    ];
+
+    render(
+      <TeacherDashboard
+        lessons={mockLessons}
+        submissions={nullJsonSubmissions}
+        studentName="Sude"
+      />
+    );
+
+    // Writing with "null" JSON
+    const day2Row = screen.getByRole("row", {
+      name: /Day 2.*Free Public Transport Essay/i,
+    });
+    fireEvent.click(within(day2Row).getByRole("button", { name: /Review/i }));
+    const writingDialog = screen.getByRole("dialog");
+    expect(
+      within(writingDialog).getByText(/No essay submitted/i)
+    ).toBeInTheDocument();
+    expect(
+      within(writingDialog).getByText(/No self-checklist items checked/i)
+    ).toBeInTheDocument();
+    fireEvent.click(
+      within(writingDialog).getByRole("button", { name: /Close review modal/i })
+    );
+
+    // Reading with "null" JSON
+    const day1Row = screen.getByRole("row", {
+      name: /Day 1.*Urban Microclimates/i,
+    });
+    fireEvent.click(within(day1Row).getByRole("button", { name: /Review/i }));
+    const readingDialog = screen.getByRole("dialog");
+    expect(
+      within(readingDialog).getByText("Green roofs can reduce urban summer temperatures.")
+    ).toBeInTheDocument();
+    fireEvent.click(
+      within(readingDialog).getByRole("button", { name: /Close review modal/i })
+    );
+
+    // Speaking with malformed JSON and "null" checklist
+    const day3Row = screen.getByRole("row", {
+      name: /Day 3.*Learning a New Skill/i,
+    });
+    fireEvent.click(within(day3Row).getByRole("button", { name: /Review/i }));
+    const speakingDialog = screen.getByRole("dialog");
+    expect(
+      within(speakingDialog).getByText(/No notes submitted/i)
+    ).toBeInTheDocument();
   });
 });

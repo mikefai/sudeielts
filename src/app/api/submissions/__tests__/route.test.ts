@@ -74,6 +74,27 @@ describe("POST /api/submissions", () => {
     expect(mockUpsertSubmission).not.toHaveBeenCalled();
   });
 
+  it("returns 400 Bad Request when answers is provided as an array or primitive", async () => {
+    const { POST } = await import("@/app/api/submissions/route");
+
+    for (const invalidAnswers of [[], ["q1"], null, "text", 123, true]) {
+      const response = await POST(
+        makePostRequest({
+          dayNumber: 1,
+          answers: invalidAnswers,
+          durationSeconds: 60,
+        })
+      );
+
+      expect(response.status).toBe(400);
+      const data = await response.json();
+      expect(data.error).toBeTypeOf("string");
+    }
+
+    expect(mockFindUniqueLesson).not.toHaveBeenCalled();
+    expect(mockUpsertSubmission).not.toHaveBeenCalled();
+  });
+
   it("returns 404 Not Found when the lesson does not exist", async () => {
     const { POST } = await import("@/app/api/submissions/route");
     mockFindUniqueLesson.mockResolvedValueOnce(null);

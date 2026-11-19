@@ -53,8 +53,15 @@ export function TeacherDashboard({
   const router = useRouter();
   const [submissions, setSubmissions] =
     useState<ReviewSubmission[]>(initialSubmissions);
+  const [prevInitialSubmissions, setPrevInitialSubmissions] =
+    useState<ReviewSubmission[]>(initialSubmissions);
   const [activeDay, setActiveDay] = useState<number | null>(null);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
+
+  if (initialSubmissions !== prevInitialSubmissions) {
+    setPrevInitialSubmissions(initialSubmissions);
+    setSubmissions(initialSubmissions);
+  }
 
   const sortedLessons = useMemo(
     () => [...lessons].sort((a, b) => a.dayNumber - b.dayNumber),
@@ -96,6 +103,7 @@ export function TeacherDashboard({
       }
       return [...prev, updated];
     });
+    router.refresh();
   }
 
   return (
