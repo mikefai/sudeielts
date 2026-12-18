@@ -9,21 +9,22 @@
 The program spans **28 days** and assigns **one IELTS Academic skill per day**, rotating across **Reading, Writing, and Speaking** (Listening is intentionally excluded):
 
 - **Reading (10 days: Days 1, 4, 7, 10, 13, 16, 19, 22, 25, 28)**
-  - Target duration: 12 minutes.
-  - Content: Academic passage (250–350 words) + 4–5 questions covering IELTS Academic formats:
+  - Target duration: 12–15 minutes.
+  - Content: Short academic passage (roughly 170–225 words) + 4–6 questions covering IELTS Academic formats:
     - True / False / Not Given (`tfng`)
     - Multiple Choice (`mcq`)
     - Short Answer / Sentence Completion (`fill`)
+  - No single question type may exceed half of a question set; each set uses all three formats.
   - Evaluation: Auto-graded on submission with exact answer comparison (case-insensitive, trimmed, supporting accepted variants for `fill`), per-question explanation, and percentage + estimated band indicator.
 
 - **Writing (9 days: Days 2, 5, 8, 11, 14, 17, 20, 23, 26)**
   - Target duration: 15 minutes.
-  - Content: Alternates between **Task 1** (micro-analysis of structured data tables/charts rendered inline via SVG/HTML) and **Task 2** (focused thesis + 1–2 body paragraphs on academic prompts), with target word count (e.g., 120–150 words for 15-minute drills).
+  - Content: Alternates between **Task 1** (micro-analysis of structured data tables/charts rendered inline via SVG/HTML) and **Task 2** (focused thesis + 1–2 body paragraphs on academic prompts), with calibrated word targets for the fixed 15-minute session: Task 1: 150–170 words; Task 2 focused drill: 180–200 words.
   - Evaluation: Live word counter, 4-criterion IELTS self-assessment checklist (Task Response/Achievement, Coherence & Cohesion, Lexical Resource, Grammatical Range & Accuracy), saved to DB for teacher band scoring (0.0–9.0 in 0.5 steps) and written feedback.
 
 - **Speaking (9 days: Days 3, 6, 9, 12, 15, 18, 21, 24, 27)**
   - Target duration: 10 minutes.
-  - Content: Rotates Part 1 (3–4 short interview questions), Part 2 (Cue Card with 1-minute prep timer + 2-minute speaking timer), and Part 3 (3 abstract discussion questions), with sample vocabulary hints.
+  - Content: Rotates Part 1 (3 short interview questions, 10s prep + 120s response), Part 2 (Cue Card with 60s prep + 120s speaking timer), and Part 3 (3 abstract discussion questions, 20s prep + 150s response), with sample vocabulary hints and explicit answer structures. All timing windows fit inside the existing 10–12 minute sessions.
   - Evaluation: Browser `MediaRecorder` audio recording (stored as base64/blob data URL or optional text reflection if microphone is unavailable), 4-criterion IELTS self-assessment checklist, saved to DB for teacher playback, band scoring, and written feedback.
 
 ## 2. Architecture & Data Model
