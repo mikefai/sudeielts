@@ -25,15 +25,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-slate-50 text-slate-900 font-sans">
-        <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-xs">
+      <body className="flex min-h-full flex-col font-sans text-slate-900">
+        <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur-sm">
           <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
             <Link
               href="/"
               className="flex items-center gap-2.5 text-slate-900 transition-opacity hover:opacity-80"
             >
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-sm font-bold text-white shadow-2xs">
-                I
+              <span className="flex h-8 w-8 items-center justify-center rounded-md bg-slate-900 font-serif text-sm font-semibold text-white ring-1 ring-inset ring-white/15">
+                S
               </span>
               <div className="leading-tight">
                 <span className="block text-sm font-bold tracking-tight">

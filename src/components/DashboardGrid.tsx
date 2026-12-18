@@ -19,26 +19,31 @@ export interface DashboardGridProps {
 interface SkillStyle {
   label: string;
   badgeClass: string;
+  ruleClass: string;
 }
 
 const SKILL_STYLES: Record<Skill, SkillStyle> = {
   READING: {
     label: "Reading",
     badgeClass: "bg-emerald-50 text-emerald-800 ring-1 ring-inset ring-emerald-600/20",
+    ruleClass: "bg-emerald-600",
   },
   WRITING: {
     label: "Writing",
     badgeClass: "bg-indigo-50 text-indigo-800 ring-1 ring-inset ring-indigo-600/20",
+    ruleClass: "bg-indigo-600",
   },
   SPEAKING: {
     label: "Speaking",
     badgeClass: "bg-amber-50 text-amber-800 ring-1 ring-inset ring-amber-600/20",
+    ruleClass: "bg-amber-600",
   },
 };
 
 const DEFAULT_SKILL_STYLE: SkillStyle = {
   label: "Practice",
   badgeClass: "bg-slate-100 text-slate-700 ring-1 ring-inset ring-slate-300",
+  ruleClass: "bg-slate-500",
 };
 
 function getSkillStyle(skill: string): SkillStyle {
@@ -112,7 +117,7 @@ export function DashboardGrid({ lessons, submissions }: DashboardGridProps) {
     <div className="space-y-8">
       {/* Hero CTA */}
       {sortedLessons.length === 0 ? (
-        <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <section className="border border-slate-200 border-l-4 border-l-slate-400 bg-white p-6">
           <h2 className="text-lg font-semibold text-slate-900">
             No lessons available yet
           </h2>
@@ -123,7 +128,7 @@ export function DashboardGrid({ lessons, submissions }: DashboardGridProps) {
       ) : nextLesson ? (
         <section
           aria-label="Recommended next lesson"
-          className="rounded-2xl border border-indigo-200 bg-gradient-to-br from-indigo-50 via-white to-slate-50 p-6 shadow-sm"
+          className="border border-slate-200 border-l-4 border-l-indigo-600 bg-white p-6"
         >
           <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
             <div className="space-y-2">
@@ -159,7 +164,7 @@ export function DashboardGrid({ lessons, submissions }: DashboardGridProps) {
       ) : (
         <section
           aria-label="Curriculum complete"
-          className="rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50 via-white to-slate-50 p-6 shadow-sm"
+          className="border border-slate-200 border-l-4 border-l-emerald-600 bg-white p-6"
         >
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
@@ -193,11 +198,14 @@ export function DashboardGrid({ lessons, submissions }: DashboardGridProps) {
 
           return (
             <section key={weekNumber} aria-labelledby={`week-${weekNumber}-heading`}>
-              <div className="mb-3 flex items-baseline justify-between border-b border-slate-200 pb-2">
+              <div className="mb-4 flex items-baseline justify-between border-b border-slate-300 pb-2">
                 <h2
                   id={`week-${weekNumber}-heading`}
-                  className="text-lg font-bold tracking-tight text-slate-900"
+                  className="flex items-baseline gap-3 text-lg font-semibold tracking-tight text-slate-900"
                 >
+                  <span className="font-mono text-xs font-medium text-slate-400">
+                    W{String(weekNumber).padStart(2, "0")}
+                  </span>
                   Week {weekNumber}
                 </h2>
                 <span className="text-xs font-medium text-slate-500">
@@ -213,18 +221,22 @@ export function DashboardGrid({ lessons, submissions }: DashboardGridProps) {
 
                   const cardBorderClass = submission
                     ? submission.status === "REVIEWED"
-                      ? "border-violet-200 bg-violet-50/30 hover:border-violet-300"
-                      : "border-emerald-200 bg-emerald-50/30 hover:border-emerald-300"
+                      ? "border-slate-200 bg-violet-50/30"
+                      : "border-slate-200 bg-emerald-50/25"
                     : isNextUp
-                    ? "border-indigo-500 bg-white ring-2 ring-indigo-500/20 hover:border-indigo-600"
-                    : "border-slate-200 bg-white hover:border-slate-300";
+                    ? "border-indigo-400 bg-indigo-50/40"
+                    : "border-slate-200 bg-white";
 
                   return (
                     <Link
                       key={lesson.dayNumber}
                       href={`/day/${lesson.dayNumber}`}
-                      className={`group flex flex-col justify-between rounded-xl border p-3.5 shadow-2xs transition-all hover:-translate-y-0.5 hover:shadow-sm ${cardBorderClass}`}
+                      className={`group relative flex min-h-[152px] flex-col justify-between overflow-hidden border p-3.5 transition-colors hover:border-slate-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700 ${cardBorderClass}`}
                     >
+                      <span
+                        aria-hidden="true"
+                        className={`absolute inset-x-0 top-0 h-0.5 ${skillStyle.ruleClass}`}
+                      />
                       <div>
                         <div className="flex items-center justify-between gap-2">
                           <span className="text-xs font-bold uppercase tracking-wide text-slate-500 group-hover:text-slate-800">

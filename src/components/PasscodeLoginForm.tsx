@@ -63,7 +63,7 @@ export function PasscodeLoginForm({
 
   return (
     <div className="mx-auto flex min-h-[70vh] max-w-md items-center justify-center">
-      <div className="w-full rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
+      <div className="w-full border border-slate-200 border-t-2 border-t-slate-900 bg-white p-8">
         <div className="mb-6">
           <p className="text-xs font-semibold uppercase tracking-wider text-indigo-600">
             {eyebrow}

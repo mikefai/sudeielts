@@ -112,7 +112,7 @@ export function TeacherDashboard({
 
   return (
     <div className="space-y-8">
-      <header className="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs sm:flex-row sm:items-center sm:justify-between">
+      <header className="flex flex-col gap-4 border-b border-slate-300 pb-6 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wider text-indigo-600">
             Instructor Portal
@@ -153,50 +153,50 @@ export function TeacherDashboard({
 
       <section
         aria-label="Student KPI summary"
-        className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"
+        className="grid grid-cols-1 divide-y divide-slate-200 border-y border-slate-200 bg-white sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x"
       >
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+        <div className="px-5 py-4">
           <p className="text-xs font-medium uppercase tracking-wider text-slate-500">
             Completed Days
           </p>
-          <p className="mt-2 text-2xl font-bold text-slate-900">
+          <p className="mt-2 text-2xl font-semibold tracking-tight text-slate-900">
             {stats.completedCount} / {stats.totalDays}
           </p>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+        <div className="px-5 py-4">
           <p className="text-xs font-medium uppercase tracking-wider text-slate-500">
             Avg Reading %
           </p>
-          <p className="mt-2 text-2xl font-bold text-slate-900">
+          <p className="mt-2 text-2xl font-semibold tracking-tight text-slate-900">
             {stats.averageReadingPercent !== null
               ? `${stats.averageReadingPercent}%`
               : "—"}
           </p>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+        <div className="px-5 py-4">
           <p className="text-xs font-medium uppercase tracking-wider text-slate-500">
             Avg Teacher Band
           </p>
-          <p className="mt-2 text-2xl font-bold text-slate-900">
+          <p className="mt-2 text-2xl font-semibold tracking-tight text-slate-900">
             {stats.averageTeacherBand !== null
               ? stats.averageTeacherBand.toFixed(1)
               : "—"}
           </p>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+        <div className="px-5 py-4">
           <p className="text-xs font-medium uppercase tracking-wider text-slate-500">
             Total Study Minutes
           </p>
-          <p className="mt-2 text-2xl font-bold text-slate-900">
+          <p className="mt-2 text-2xl font-semibold tracking-tight text-slate-900">
             {stats.totalMinutes} min
           </p>
         </div>
       </section>
 
-      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
+      <section className="overflow-hidden border border-slate-200 bg-white">
         <div className="border-b border-slate-200 px-6 py-4">
           <h2 className="text-base font-semibold text-slate-900">
             28-Day Student Performance

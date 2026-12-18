@@ -1,26 +1,67 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+
+  /* Tinted cool neutrals — paper-like, not pure gray. */
+  --color-slate-50: oklch(0.979 0.005 243);
+  --color-slate-100: oklch(0.955 0.008 243);
+  --color-slate-200: oklch(0.911 0.012 243);
+  --color-slate-300: oklch(0.848 0.016 243);
+  --color-slate-400: oklch(0.71 0.02 250);
+  --color-slate-500: oklch(0.56 0.022 252);
+  --color-slate-600: oklch(0.49 0.022 252);
+  --color-slate-700: oklch(0.4 0.02 252);
+  --color-slate-800: oklch(0.31 0.018 252);
+  --color-slate-900: oklch(0.24 0.016 252);
+
+  /* Academic indigo, slightly muted and ink-like. */
+  --color-indigo-50: oklch(0.962 0.018 272);
+  --color-indigo-100: oklch(0.93 0.038 272);
+  --color-indigo-200: oklch(0.881 0.068 272);
+  --color-indigo-300: oklch(0.802 0.106 272);
+  --color-indigo-600: oklch(0.552 0.158 272);
+  --color-indigo-700: oklch(0.483 0.148 272);
+  --color-indigo-800: oklch(0.405 0.126 272);
+  --color-indigo-900: oklch(0.328 0.104 272);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+:root {
+  color-scheme: light;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  min-height: 100%;
+  color: var(--color-slate-900);
+  background-color: var(--color-slate-50);
+  background-image:
+    linear-gradient(
+      to right,
+      color-mix(in oklab, var(--color-slate-300) 16%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in oklab, var(--color-slate-300) 16%, transparent) 1px,
+      transparent 1px
+    );
+  background-size: 64px 64px;
+  background-position: -1px -1px;
+}
+
+::selection {
+  background: var(--color-indigo-200);
+  color: var(--color-slate-900);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

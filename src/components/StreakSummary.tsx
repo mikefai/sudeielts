@@ -48,7 +48,7 @@ export function StreakSummary({ stats, studentName }: StreakSummaryProps) {
   return (
     <section
       aria-label="Study progress summary"
-      className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
+      className="border border-slate-200 border-t-2 border-t-slate-900 bg-white p-6"
     >
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
@@ -84,12 +84,9 @@ export function StreakSummary({ stats, studentName }: StreakSummaryProps) {
         </div>
       </div>
 
-      <dl className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+      <dl className="mt-7 grid grid-cols-2 gap-x-5 gap-y-4 sm:grid-cols-3 lg:grid-cols-5">
         {statCards.map((card) => (
-          <div
-            key={card.label}
-            className="rounded-xl border border-slate-200/80 bg-slate-50/70 px-4 py-3"
-          >
+          <div key={card.label} className="border-t border-slate-200 pt-3">
             <dt className="text-xs font-medium text-slate-500">{card.label}</dt>
             <dd className="mt-1 text-xl font-bold tracking-tight text-slate-900">
               {card.value}
