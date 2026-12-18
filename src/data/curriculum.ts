@@ -78,9 +78,9 @@ export const CURRICULUM_28_DAYS: DailyLessonSeed[] = [
         ]
       },
       tips: [
-        "Write a clear 1-sentence paraphrase of the prompt for your introduction.",
-        "Include an Overview paragraph highlighting the biggest shift (Wind & Solar surging while Coal collapsed; Nuclear stayed stable).",
-        "Group data logically and use comparative language (e.g. 'more than sixfold', 'overtook', 'remained virtually unchanged')."
+        "Spend 2 minutes identifying the overall direction of each energy source; do not start writing yet.",
+        "Write a one-sentence introduction and a two-sentence overview naming the biggest shift and the most stable category.",
+        "Group sources by trend and support each group with figures; use at least three comparative phrases."
       ]
     }
   },
@@ -180,11 +180,11 @@ export const CURRICULUM_28_DAYS: DailyLessonSeed[] = [
     content: {
       taskType: "TASK_2",
       prompt: "Many companies now allow employees to work from home several days a week. Do the advantages of this development outweigh the disadvantages? Give reasons for your answer and include relevant examples.",
-      minWords: 250,
+      minWords: 180,
       tips: [
-        "Take a clear stance in the introduction ('While remote work can weaken spontaneous collaboration, its benefits for productivity and work-life balance far outweigh these drawbacks').",
-        "Develop two focused body paragraphs: one weighing the main disadvantage/concession, one arguing your stronger advantage.",
-        "Use concrete examples (e.g., reduced commuting emissions, asynchronous deep work vs. onboarding challenges for junior staff)."
+        "Choose a clear position in one sentence, then plan one concession and two advantages.",
+        "Give each body paragraph a single controlling idea supported by a concrete workplace example.",
+        "Reserve 2 minutes to check that your position answers the 'outweigh' question directly."
       ]
     }
   },
@@ -293,9 +293,9 @@ export const CURRICULUM_28_DAYS: DailyLessonSeed[] = [
         ]
       },
       tips: [
-        "Contrast the clear shift from physical/collaborative spaces (first-years) to digital research (postgraduates).",
-        "Identify the highest single figure (11.4 hrs for postgraduates on online journals) and lowest (1.5 hrs for group workspaces).",
-        "Avoid listing every number mechanically; group by student level or resource type."
+        "Plan two comparison groups: one contrasting student levels, one contrasting resource types.",
+        "Select only the highest, lowest, and most striking differences; avoid listing every figure.",
+        "Use comparative structures consistently, including at least one proportion or multiple."
       ]
     }
   },
@@ -403,11 +403,11 @@ export const CURRICULUM_28_DAYS: DailyLessonSeed[] = [
     content: {
       taskType: "TASK_2",
       prompt: "Traffic congestion is becoming a serious problem in many major cities. What are the main causes of this issue, and what measures can governments take to solve it?",
-      minWords: 250,
+      minWords: 190,
       tips: [
-        "Dedicate Body Paragraph 1 to 2 clear causes (e.g., inadequate public transit in outer suburbs, single-occupancy car commuting).",
-        "Dedicate Body Paragraph 2 to 2 matching, practical solutions (e.g., congestion pricing paired with dedicated bus rapid transit).",
-        "Avoid vague phrases like 'the government should do something'; specify the policy mechanism and its expected effect."
+        "Plan two distinct causes, each linked to a specific urban mechanism.",
+        "Match each cause with one practical policy solution and its expected effect.",
+        "Avoid vague calls to action; name the policy tool, target group, and likely result."
       ]
     }
   },
@@ -519,9 +519,9 @@ export const CURRICULUM_28_DAYS: DailyLessonSeed[] = [
         ]
       },
       tips: [
-        "Highlight the sharp 2020 dip across all three modes followed by uneven recovery by 2024.",
-        "Note that Metro Rail and Light Tram surpassed their 2018 baselines by 2024, whereas City Buses remained below 2018 levels.",
-        "Use precise time-trend verbs: 'plummeted', 'rebounded', 'exceeded pre-pandemic figures'."
+        "Spend 2 minutes marking the shared turning point and each mode's final position relative to its starting point.",
+        "Write an overview that distinguishes recovery from full recovery.",
+        "Use precise trend verbs and include at least one comparison across transport modes."
       ]
     }
   },
@@ -640,11 +640,11 @@ export const CURRICULUM_28_DAYS: DailyLessonSeed[] = [
     content: {
       taskType: "TASK_2",
       prompt: "Some people believe that governments should invest public money primarily in scientific research rather than the arts. Discuss both views and give your own opinion.",
-      minWords: 260,
+      minWords: 200,
       tips: [
-        "Give balanced treatment to both perspectives before stating your own reasoned position.",
-        "For science: measurable economic returns, healthcare breakthroughs, climate mitigation.",
-        "For the arts: cultural identity, social cohesion, mental well-being, and creative industries that also generate employment."
+        "Plan one paragraph for each view, using the strongest evidence for that side rather than weak caricatures.",
+        "State your own position clearly in the introduction and maintain it in the conclusion.",
+        "Link each view to a concrete outcome such as public health, innovation, identity, or employment."
       ]
     }
   },
@@ -759,9 +759,9 @@ export const CURRICULUM_28_DAYS: DailyLessonSeed[] = [
         ]
       },
       tips: [
-        "Group by demographic trend: Japan's pronounced ageing, Brazil's rapid transition, and Nigeria's youthful profile.",
-        "Avoid repeating 'percentage' in every sentence—vary with 'proportion', 'share', 'cohort', and 'accounted for'.",
-        "Keep your overview focused on the two extremes (Japan's 65+ rising to 38% vs. Nigeria's under-18 remaining above a third)."
+        "Plan by country rather than by age column so each paragraph tells one demographic story.",
+        "Identify the two most contrasting countries in your overview and support them with figures.",
+        "Vary proportion language and check that each group's percentages total 100%."
       ]
     }
   },
@@ -873,11 +873,11 @@ export const CURRICULUM_28_DAYS: DailyLessonSeed[] = [
     content: {
       taskType: "TASK_2",
       prompt: "Single-use plastic packaging should be completely banned by law, even if this increases the cost of everyday goods. To what extent do you agree or disagree?",
-      minWords: 270,
+      minWords: 200,
       tips: [
-        "Decide whether you strongly agree, strongly disagree, or hold a nuanced partial view (e.g., ban non-essential retail plastics while exempting sterile medical packaging).",
-        "Address the 'even if this increases costs' clause directly—don't ignore the economic trade-off.",
-        "Use cohesive devices that show concession and contrast ('Admittedly', 'Nevertheless', 'In the long run')."
+        "Choose a clear degree of agreement; a qualified position is valid if you state its limits explicitly.",
+        "Address the cost clause directly with a developed benefit-versus-burden example.",
+        "Use concession and contrast links, and reserve 2 minutes to check your position is consistent throughout."
       ]
     }
   },
@@ -1005,9 +1005,9 @@ export const CURRICULUM_28_DAYS: DailyLessonSeed[] = [
         ]
       },
       tips: [
-        "Explain the inverse relationship / contrast: National History drew the most visitors (5.4M) but zero ticket revenue due to 100% free entry.",
-        "Highlight that Science & Space generated the highest revenue ($49.2M) despite having fewer visitors than National History.",
-        "Calculate or note simple comparisons accurately without inventing reasons not in the data."
+        "Plan two comparisons: visitor volume versus free-entry share, and revenue versus paying-visitor base.",
+        "Write an overview identifying the clearest contrast without inventing reasons for it.",
+        "Use figures selectively and distinguish correlation in the table from causation."
       ]
     }
   },
