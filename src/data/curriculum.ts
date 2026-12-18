@@ -93,14 +93,14 @@ export const CURRICULUM_28_DAYS: DailyLessonSeed[] = [
     targetMinutes: 10,
     content: {
       part: 1,
-      topicPrompt: "Answer three Part 1 questions about your daily routine and study habits. Aim for 3–4 natural sentences per question with specific examples.",
+      topicPrompt: "Answer three Part 1 questions about daily routine and study habits in about 35–40 seconds each. Give a direct answer, one reason, and one specific example.",
       bulletPoints: [
         "What part of the day do you find most productive for studying or working, and why?",
         "Has your daily routine changed much compared to two or three years ago?",
         "Do you prefer to plan your schedule in detail, or keep your days flexible?"
       ],
       prepSeconds: 10,
-      speakSeconds: 90,
+      speakSeconds: 120,
       usefulVocab: [
         "early bird / night owl",
         "block out time",
@@ -308,14 +308,14 @@ export const CURRICULUM_28_DAYS: DailyLessonSeed[] = [
     targetMinutes: 12,
     content: {
       part: 3,
-      topicPrompt: "Discuss abstract questions about how smartphones and short-form media affect attention and learning.",
+      topicPrompt: "Discuss three Part 3 questions about technology and attention in about 45–50 seconds each. State a position, explain a mechanism, and acknowledge one limitation or counterpoint.",
       bulletPoints: [
         "Do you think smartphones have shortened people's attention spans, or simply changed how we process information?",
         "Should schools ban personal devices during class, or teach students how to manage them?",
         "How might workplace expectations around constant availability change in the next decade?"
       ],
-      prepSeconds: 15,
-      speakSeconds: 120,
+      prepSeconds: 20,
+      speakSeconds: 150,
       usefulVocab: [
         "double-edged sword",
         "cognitive overload",
@@ -420,14 +420,14 @@ export const CURRICULUM_28_DAYS: DailyLessonSeed[] = [
     targetMinutes: 10,
     content: {
       part: 1,
-      topicPrompt: "Respond naturally to three Part 1 questions about food, cooking, and eating habits.",
+      topicPrompt: "Answer three Part 1 questions about food and cooking in about 35–40 seconds each. Give a direct answer, add a concrete detail, and avoid one-word replies.",
       bulletPoints: [
         "Do you enjoy cooking at home, or do you prefer eating out?",
         "Is there a traditional dish from your country that you think everyone should try?",
         "Have your eating habits changed since you were a child?"
       ],
       prepSeconds: 10,
-      speakSeconds: 90,
+      speakSeconds: 120,
       usefulVocab: [
         "comfort food",
         "from scratch",
@@ -614,14 +614,6 @@ export const CURRICULUM_28_DAYS: DailyLessonSeed[] = [
         {
           id: "d16-q5",
           type: "tfng",
-          prompt: "Papermaking knowledge travelled directly from Han dynasty China to medieval Italy without passing through Central Asia.",
-          options: ["TRUE", "FALSE", "NOT GIVEN"],
-          acceptedAnswers: ["FALSE"],
-          explanation: "Paragraph 2 and 3 trace papermaking westward into Central Asia (Samarkand and Baghdad) in the eighth century before reaching Europe via Islamic Spain and Italy in the twelfth century."
-        },
-        {
-          id: "d16-q6",
-          type: "tfng",
           prompt: "Paper mills in Baghdad were more profitable than those in Samarkand.",
           options: ["TRUE", "FALSE", "NOT GIVEN"],
           acceptedAnswers: ["NOT GIVEN"],
@@ -657,14 +649,14 @@ export const CURRICULUM_28_DAYS: DailyLessonSeed[] = [
     targetMinutes: 12,
     content: {
       part: 3,
-      topicPrompt: "Answer three Part 3 questions evaluating the role of artificial intelligence in universities and schools.",
+      topicPrompt: "Evaluate three Part 3 questions about AI in education in about 45–50 seconds each. Make a clear judgement, justify it with an example, and consider a competing concern.",
       bulletPoints: [
         "How should universities redesign assessments now that AI tools can draft essays?",
         "Is there a risk that over-reliance on automated tools weakens critical thinking?",
         "Do you think human teachers will ever be replaced in core subjects?"
       ],
-      prepSeconds: 15,
-      speakSeconds: 120,
+      prepSeconds: 20,
+      speakSeconds: 150,
       usefulVocab: [
         "critical inquiry",
         "academic integrity",
@@ -774,14 +766,14 @@ export const CURRICULUM_28_DAYS: DailyLessonSeed[] = [
     targetMinutes: 10,
     content: {
       part: 1,
-      topicPrompt: "Answer three Part 1 questions about how you read and follow current events.",
+      topicPrompt: "Answer three Part 1 questions about reading and news habits in about 35–40 seconds each. Use a direct answer plus a comparison or recent example.",
       bulletPoints: [
         "How do you usually keep up with local and international news?",
         "Do you prefer reading long-form articles or watching short news clips?",
         "What kind of books or magazines do you enjoy reading in your free time?"
       ],
       prepSeconds: 10,
-      speakSeconds: 90,
+      speakSeconds: 120,
       usefulVocab: [
         "credible source",
         "skim the headlines",
@@ -1020,14 +1012,14 @@ export const CURRICULUM_28_DAYS: DailyLessonSeed[] = [
     targetMinutes: 12,
     content: {
       part: 3,
-      topicPrompt: "Answer three Part 3 questions on how globalisation affects local traditions, languages, and cityscapes.",
+      topicPrompt: "Discuss three Part 3 questions about globalisation and local culture in about 45–50 seconds each. Take a position, explain a cause or consequence, and include a specific illustration.",
       bulletPoints: [
         "Why do many major cities around the world increasingly look similar to one another?",
         "Is the decline of regional dialects an inevitable consequence of global communication?",
         "How can young people stay connected to cultural traditions while embracing modern lifestyles?"
       ],
-      prepSeconds: 15,
-      speakSeconds: 120,
+      prepSeconds: 20,
+      speakSeconds: 150,
       usefulVocab: [
         "cultural homogenisation",
         "preserve heritage",
