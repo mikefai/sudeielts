@@ -28,11 +28,16 @@ export const CURRICULUM_28_DAYS: DailyLessonSeed[] = [
         },
         {
           id: "d1-q2",
-          type: "tfng",
-          prompt: "Mechanical air conditioning reduces outdoor street temperatures by removing heat from buildings.",
-          options: ["TRUE", "FALSE", "NOT GIVEN"],
-          acceptedAnswers: ["FALSE"],
-          explanation: "Paragraph 2 explains that air-conditioning units 'expel waste heat directly into narrow streets, inadvertently intensifying outdoor warmth.'"
+          type: "mcq",
+          prompt: "Which statement about mechanical air conditioning is supported by paragraph 2?",
+          options: [
+            "A. It cools narrow streets efficiently.",
+            "B. It releases waste heat into streets and raises peak electricity demand.",
+            "C. It is cheaper to operate than passive cooling.",
+            "D. It is no longer used in modern cities."
+          ],
+          acceptedAnswers: ["B"],
+          explanation: "Paragraph 2 states that air-conditioning units 'expel waste heat directly into narrow streets' and increase 'peak electricity demand'."
         },
         {
           id: "d1-q3",
@@ -46,7 +51,7 @@ export const CURRICULUM_28_DAYS: DailyLessonSeed[] = [
           id: "d1-q4",
           type: "fill",
           prompt: "According to a 2021 European study, doubling tree canopy cover cut daytime pedestrian heat stress by almost a ________.",
-          acceptedAnswers: ["third", "1/3"],
+          acceptedAnswers: ["third", "1/3", "one third"],
           explanation: "Paragraph 4 states doubling tree canopy cover 'reduced daytime pedestrian heat stress by nearly a third.'"
         }
       ]
@@ -367,10 +372,10 @@ export const CURRICULUM_28_DAYS: DailyLessonSeed[] = [
         {
           id: "d10-q4",
           type: "tfng",
-          prompt: "Bilingualism can postpone the appearance of dementia symptoms by several years.",
+          prompt: "Bilingualism eliminates the risk of dementia in older adults.",
           options: ["TRUE", "FALSE", "NOT GIVEN"],
-          acceptedAnswers: ["TRUE"],
-          explanation: "Paragraph 3 states bilingualism 'consistently delays the onset of dementia symptoms by four to five years.'"
+          acceptedAnswers: ["FALSE"],
+          explanation: "Paragraph 3 states bilingualism 'delays the onset of dementia symptoms by four to five years', not that it eliminates the risk."
         },
         {
           id: "d10-q5",
@@ -479,10 +484,10 @@ export const CURRICULUM_28_DAYS: DailyLessonSeed[] = [
         {
           id: "d13-q4",
           type: "tfng",
-          prompt: "Alvin was originally built to search for life on Europa and Enceladus.",
+          prompt: "Alvin was originally commissioned to search for life on Europa and Enceladus.",
           options: ["TRUE", "FALSE", "NOT GIVEN"],
-          acceptedAnswers: ["FALSE"],
-          explanation: "Alvin was a deep-sea submersible exploring the Galápagos Rift; Europa and Enceladus are mentioned only in connection with astrobiologists."
+          acceptedAnswers: ["NOT GIVEN"],
+          explanation: "The passage mentions Alvin exploring the Galápagos Rift and separately discusses Europa and Enceladus; it gives no information about Alvin's original commissioning purpose."
         },
         {
           id: "d13-q5",
@@ -580,18 +585,23 @@ export const CURRICULUM_28_DAYS: DailyLessonSeed[] = [
         },
         {
           id: "d16-q2",
-          type: "fill",
-          prompt: "Early Chinese papermakers lifted suspended plant fibres out of water using a ________ screen.",
-          acceptedAnswers: ["bamboo"],
-          explanation: "Paragraph 2 states fibres were 'lifted onto a fine bamboo screen.'"
+          type: "mcq",
+          prompt: "What does the word 'macerated' most nearly mean in paragraph 2?",
+          options: [
+            "A. Softened by soaking",
+            "B. Dried in direct sunlight",
+            "C. Dyed with plant ink",
+            "D. Woven into tight cloth"
+          ],
+          acceptedAnswers: ["A"],
+          explanation: "Macerated plant fibres are softened by soaking so they can be suspended in water and formed into sheets."
         },
         {
           id: "d16-q3",
-          type: "tfng",
-          prompt: "Paper mills in Baghdad were more profitable than those in Samarkand.",
-          options: ["TRUE", "FALSE", "NOT GIVEN"],
-          acceptedAnswers: ["NOT GIVEN"],
-          explanation: "Paragraph 3 mentions paper mills in Samarkand and Baghdad, but makes no comparison of their profitability."
+          type: "fill",
+          prompt: "After Samarkand, paper mills arrived in the city of ________ during the Islamic Golden Age.",
+          acceptedAnswers: ["Baghdad"],
+          explanation: "Paragraph 3 states that paper mills arrived in Samarkand and later Baghdad."
         },
         {
           id: "d16-q4",
@@ -608,6 +618,14 @@ export const CURRICULUM_28_DAYS: DailyLessonSeed[] = [
           options: ["TRUE", "FALSE", "NOT GIVEN"],
           acceptedAnswers: ["FALSE"],
           explanation: "Paragraph 2 and 3 trace papermaking westward into Central Asia (Samarkand and Baghdad) in the eighth century before reaching Europe via Islamic Spain and Italy in the twelfth century."
+        },
+        {
+          id: "d16-q6",
+          type: "tfng",
+          prompt: "Paper mills in Baghdad were more profitable than those in Samarkand.",
+          options: ["TRUE", "FALSE", "NOT GIVEN"],
+          acceptedAnswers: ["NOT GIVEN"],
+          explanation: "Paragraph 3 mentions paper mills in Samarkand and Baghdad, but makes no comparison of their profitability."
         }
       ]
     }
@@ -660,7 +678,7 @@ export const CURRICULUM_28_DAYS: DailyLessonSeed[] = [
     dayNumber: 19,
     weekNumber: 3,
     skill: "READING",
-    title: "Matching & Inference: Vertical Farming Economics",
+    title: "Inference & Detail: Vertical Farming Economics",
     topic: "Sustainable Agriculture",
     targetMinutes: 13,
     content: {
@@ -710,11 +728,10 @@ export const CURRICULUM_28_DAYS: DailyLessonSeed[] = [
         },
         {
           id: "d19-q5",
-          type: "tfng",
-          prompt: "Vertical farms located near city centres can deliver leafy greens to supermarkets faster than rural farms.",
-          options: ["TRUE", "FALSE", "NOT GIVEN"],
-          acceptedAnswers: ["TRUE"],
-          explanation: "Paragraph 2 states positioning farms near city centres 'allows leafy greens and herbs to reach supermarkets within hours of harvest.'"
+          type: "fill",
+          prompt: "Leafy greens from vertical farms near city centres can reach supermarkets within ________ of harvest.",
+          acceptedAnswers: ["hours"],
+          explanation: "Paragraph 2 states that farms near city centres allow produce to 'reach supermarkets within hours of harvest.'"
         }
       ]
     }
@@ -815,18 +832,18 @@ export const CURRICULUM_28_DAYS: DailyLessonSeed[] = [
         {
           id: "d22-q3",
           type: "tfng",
-          prompt: "Participants who slept through REM solved 40% more insight puzzles than those who stayed awake.",
+          prompt: "Participants solved 40% more insight puzzles after REM sleep alone than after slow-wave sleep alone.",
           options: ["TRUE", "FALSE", "NOT GIVEN"],
-          acceptedAnswers: ["TRUE"],
-          explanation: "Paragraph 3 reports participants 'solved forty percent more insight puzzles after a full night's sleep including REM than after equivalent waking rest.'"
+          acceptedAnswers: ["NOT GIVEN"],
+          explanation: "Paragraph 3 compares a full night's sleep including REM with equivalent waking rest; it does not compare REM sleep alone with slow-wave sleep alone."
         },
         {
           id: "d22-q4",
           type: "tfng",
-          prompt: "People who regularly sleep under six hours can fully train their brains to avoid memory loss.",
+          prompt: "People can feel adapted to a lack of sleep while their objective memory retention still declines.",
           options: ["TRUE", "FALSE", "NOT GIVEN"],
-          acceptedAnswers: ["FALSE"],
-          explanation: "Paragraph 4 notes that even when individuals feel adapted to fatigue, 'objective tests show steep declines in memory retention'."
+          acceptedAnswers: ["TRUE"],
+          explanation: "Paragraph 4 states that even when sleep-deprived individuals feel adapted, 'objective tests show steep declines in memory retention'."
         },
         {
           id: "d22-q5",
@@ -895,7 +912,7 @@ export const CURRICULUM_28_DAYS: DailyLessonSeed[] = [
     dayNumber: 25,
     weekNumber: 4,
     skill: "READING",
-    title: "Full-Speed Synthesis: Rewilding & Trophic Cascades",
+    title: "Synthesis: Rewilding & Trophic Cascades",
     topic: "Ecology",
     targetMinutes: 14,
     content: {
@@ -1024,7 +1041,7 @@ export const CURRICULUM_28_DAYS: DailyLessonSeed[] = [
     dayNumber: 28,
     weekNumber: 4,
     skill: "READING",
-    title: "Final Reading Mock: The Economics of Repair",
+    title: "Mixed Practice: The Economics of Repair",
     topic: "Circular Economy",
     targetMinutes: 15,
     content: {
@@ -1076,7 +1093,7 @@ export const CURRICULUM_28_DAYS: DailyLessonSeed[] = [
           id: "d28-q5",
           type: "fill",
           prompt: "Adding two years to the average lifespan of smartphones could reduce lifecycle carbon emissions by roughly a ________.",
-          acceptedAnswers: ["third", "1/3"],
+          acceptedAnswers: ["third", "1/3", "one third"],
           explanation: "Paragraph 2 states extending smartphone lifespan by two years 'would cut their lifecycle carbon emissions by roughly a third.'"
         },
         {
