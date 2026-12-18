@@ -153,10 +153,11 @@ export function WritingWorkspace({
           </h1>
         </div>
 
-        <SessionTimer
-          targetMinutes={targetMinutes}
-          onElapsedChange={handleElapsedChange}
-        />
+      <SessionTimer
+        targetMinutes={targetMinutes}
+        initialElapsedSeconds={initialSubmission?.durationSeconds}
+        onElapsedChange={handleElapsedChange}
+      />
       </div>
 
       {/* Submission Status Banner */}

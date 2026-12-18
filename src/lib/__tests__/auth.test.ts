@@ -244,6 +244,23 @@ describe("teacher login & logout route handlers", () => {
     expect(verifyTeacherSessionToken(decodeURIComponent(match![1]))).toBe(true);
   });
 
+  it("marks session cookies Secure in production", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("AUTH_SECRET", "test-secret");
+    vi.stubEnv("TEACHER_PASSCODE", "correct-passcode");
+
+    const res = await loginPost(
+      new Request("http://localhost/api/teacher/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ passcode: "correct-passcode" }),
+      })
+    );
+
+    expect(res.status).toBe(200);
+    expect(res.headers.get("set-cookie")?.toLowerCase()).toContain("secure");
+  });
+
   it("clears the session cookie on logout", async () => {
     const res = await logoutPost();
     expect(res.status).toBe(200);

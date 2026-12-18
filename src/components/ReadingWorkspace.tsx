@@ -194,6 +194,7 @@ export function ReadingWorkspace({
 
         <SessionTimer
           targetMinutes={targetMinutes}
+          initialElapsedSeconds={initialSubmission?.durationSeconds}
           onElapsedChange={handleElapsedChange}
         />
       </div>

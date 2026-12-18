@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 
 export interface SessionTimerProps {
   targetMinutes: number;
+  initialElapsedSeconds?: number;
   onElapsedChange?: (seconds: number) => void;
 }
 
@@ -17,8 +18,14 @@ function formatMMSS(totalSeconds: number): string {
 /**
  * Pausable session countdown timer displaying MM:SS remaining while reporting elapsed seconds.
  */
-export function SessionTimer({ targetMinutes, onElapsedChange }: SessionTimerProps) {
-  const [elapsedSeconds, setElapsedSeconds] = useState(0);
+export function SessionTimer({
+  targetMinutes,
+  initialElapsedSeconds = 0,
+  onElapsedChange,
+}: SessionTimerProps) {
+  const [elapsedSeconds, setElapsedSeconds] = useState(() =>
+    Math.max(0, Math.floor(initialElapsedSeconds))
+  );
   const [isPaused, setIsPaused] = useState(false);
 
   const onElapsedChangeRef = useRef(onElapsedChange);

@@ -305,6 +305,7 @@ export function SpeakingWorkspace({
 
         <SessionTimer
           targetMinutes={targetMinutes}
+          initialElapsedSeconds={initialSubmission?.durationSeconds}
           onElapsedChange={handleElapsedChange}
         />
       </div>

@@ -40,6 +40,7 @@ export async function handlePasscodeLogin(
     httpOnly: true,
     sameSite: "lax",
     path: "/",
+    secure: process.env.NODE_ENV === "production",
     maxAge: options.maxAgeSeconds,
   });
   return response;
@@ -51,6 +52,7 @@ export function handlePasscodeLogout(cookieName: string) {
     httpOnly: true,
     sameSite: "lax",
     path: "/",
+    secure: process.env.NODE_ENV === "production",
     maxAge: 0,
   });
   return response;
